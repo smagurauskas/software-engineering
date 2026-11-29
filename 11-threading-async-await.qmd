@@ -923,7 +923,217 @@ flowchart LR
     Queue --> Rest["Rest of the method runs"]
 ```
 
-## 7.6 · `async void`
+## 7.6 · One keyword apart
+
+Two console apps (`Program.cs`) that differ only in `async` and `await`:
+
+:::: {.columns}
+
+::: {.column width="50%"}
+```csharp
+// NoStateMachine: returns the task
+await Waiter.WaitAsync();
+
+static class Waiter
+{
+    public static Task WaitAsync()
+    {
+        return Task.Delay(100);
+    }
+}
+```
+:::
+
+::: {.column width="50%"}
+```csharp
+// WithStateMachine: awaits the task
+await Waiter.WaitAsync();
+
+static class Waiter
+{
+    public static async Task WaitAsync()
+    {
+        await Task.Delay(100);
+    }
+}
+```
+:::
+
+::::
+
+`async` is the change that matters: even an `async` method without any `await` (warning CS1998) is compiled to a state machine.
+
+## 7.7 · Compiled code without `async`
+
+Decompiled `Waiter` of `NoStateMachine`: the method is compiled as written.
+
+```csharp
+internal static class Waiter
+{
+    public static Task WaitAsync()
+    {
+        return Task.Delay(100);
+    }
+}
+```
+
+With `async`, the body of `WaitAsync` is moved into a generated struct, and the method itself only creates and starts it:
+
+```csharp
+[AsyncStateMachine(typeof(<WaitAsync>d__0))]
+public static Task WaitAsync()
+{
+    <WaitAsync>d__0 stateMachine = default;
+    stateMachine.<>t__builder = AsyncTaskMethodBuilder.Create();
+    stateMachine.<>1__state = -1;
+    stateMachine.<>t__builder.Start(ref stateMachine); // runs MoveNext synchronously
+    return stateMachine.<>t__builder.Task;
+}
+```
+
+Names like `<WaitAsync>d__0` are not valid C#, so they cannot clash with names in the source code.
+
+## 7.8 · The generated state machine
+
+The first call of `MoveNext` runs the code before the `await`:
+
+```csharp
+private struct <WaitAsync>d__0 : IAsyncStateMachine
+{
+    public int <>1__state;                      // -1 running, 0 waiting at the await, -2 finished
+    public AsyncTaskMethodBuilder <>t__builder; // creates and completes the returned Task
+    private TaskAwaiter <>u__1;                 // the awaiter, kept while waiting
+
+    private void MoveNext()
+    {
+        int num = <>1__state;
+        try
+        {
+            TaskAwaiter awaiter;
+            if (num != 0) // first call
+            {
+                awaiter = Task.Delay(100).GetAwaiter();
+                if (!awaiter.IsCompleted)
+                {
+                    num = (<>1__state = 0);
+                    <>u__1 = awaiter;
+                    <>t__builder.AwaitUnsafeOnCompleted(ref awaiter, ref this);
+                    return; // the thread is free; MoveNext is called again after the delay
+                }
+            }
+            // ... continued on the next slide
+```
+
+***
+
+The second call, after the delay, continues from the saved state:
+
+```csharp
+    private void MoveNext()
+    {
+        int num = <>1__state;
+        try
+        {
+            TaskAwaiter awaiter;
+            if (num != 0) { /* first call, previous slide */ }
+            else // second call: restores the awaiter
+            {
+                awaiter = <>u__1;
+                <>u__1 = default;
+                num = (<>1__state = -1);
+            }
+            awaiter.GetResult(); // throws here if the awaited task failed
+        }
+        catch (Exception exception)
+        {
+            <>1__state = -2;
+            <>t__builder.SetException(exception); // the exception is stored in the Task
+            return;
+        }
+        <>1__state = -2;
+        <>t__builder.SetResult(); // the Task is completed
+    }
+```
+
+The struct also has `[CompilerGenerated]` and a `SetStateMachine` method required by `IAsyncStateMachine`; both are left out here.
+
+## 7.9 · Reading the state machine
+
+- `MoveNext` is called once at the start and once more after each `await` that did not complete immediately. Each `await` adds a state and an `if` branch.
+- `<>1__state` is the saved position; local variables that are used after an `await` become fields of the struct, so they survive between calls.
+- If the awaited task has already completed (`IsCompleted`), the method continues without returning: no continuation, no thread switch.
+- Exceptions are caught and stored in the task (`SetException`). That is why `await` rethrows them, and why `async void` has nowhere to put them.
+- In a Release build the state machine is a `struct`, so a method that completes synchronously allocates nothing extra; it is boxed onto the heap only at the first real wait. A Debug build generates a `class` to help the debugger.
+- Without `async`, there is no state machine and no extra work, but also no `try`/`catch`: an exception thrown before the `return` is thrown directly to the caller, not stored in the task.
+
+## 7.10 · Decompiling it yourself
+
+The DLL is decompiled back to C# with ILSpy's command-line tool:
+
+```bash
+dotnet new console -n WithStateMachine
+cd WithStateMachine
+# replace Program.cs with the code from slide 7.6
+dotnet build -c Release
+dotnet tool install --global ilspycmd
+ilspycmd -t Waiter -ds AsyncAwait=false bin/Release/net10.0/WithStateMachine.dll
+```
+
+- `-t Waiter` decompiles only the `Waiter` class; `-il` would show IL code instead of C#.
+- `-ds AsyncAwait=false` is the important part: by default ILSpy recognizes the state machine and shows `async`/`await` again.
+- Without installing anything: [SharpLab](https://sharplab.io), with "Results: C#" and "Release".
+- Other decompilers: the ILSpy desktop app (uncheck "Decompile async methods" in the options), the IL Viewer of JetBrains Rider and dotPeek ("Low-Level C#" mode).
+
+## 7.11 · `async`/`await` is not a goroutine
+
+In Go, `go` starts a function concurrently (a **goroutine**); the caller does not wait:
+
+```go
+func printSteps(name string) {
+    for i := 0; i < 3; i++ {
+        fmt.Println(name, "step", i)
+        time.Sleep(100 * time.Millisecond)
+    }
+}
+
+func main() {
+    go printSteps("background") // started, main continues immediately
+    printSteps("main")          // both print at the same time, interleaved
+}
+```
+
+The same program with `go` replaced by `await`:
+
+```{.csharp}
+async Task PrintStepsAsync(string name)
+{
+    for (var i = 0; i < 3; i++)
+    {
+        Console.WriteLine($"{name} step {i}, thread {Environment.CurrentManagedThreadId}");
+        Thread.Sleep(100);
+    }
+}
+await PrintStepsAsync("background"); // all 3 steps finish before the next line
+await PrintStepsAsync("main");
+```
+
+## 7.12 · Why `await` does not start a thread
+
+- `go` means "start this and do not wait". `await` means the opposite: "wait for this to finish, but do not block the thread while waiting".
+- Neither `async` nor `await` creates a thread. An `async` method runs on the caller's thread until its first `await` of an unfinished task (slide 7.2); `PrintStepsAsync` has none, so it runs synchronously to the end. The compiler warns about this (CS1998).
+- Even without `await` at the call, `var task = PrintStepsAsync("background");` would print all 3 steps before returning a task that is already completed.
+- Running code on another thread has to be asked for explicitly. `Task.Run` is the closest equivalent of `go`: it queues the work to the thread pool and returns immediately.
+
+```{.csharp}
+// Like `go`: queued to the thread pool, the caller continues immediately
+var backgroundSteps = Task.Run(() => PrintStepsAsync("background"));
+await PrintStepsAsync("main");
+
+// Awaited, so the program does not end before it (in Go, a sync.WaitGroup does this)
+await backgroundSteps;
+```
+
+## 7.13 · `async void`
 
 - An `async void` method cannot be awaited: the caller cannot know when it has finished.
 - It is used only for event handlers, whose signature is fixed. Everywhere else `Task` is returned.
@@ -953,7 +1163,7 @@ await SaveAsync();
 Console.WriteLine("Caller continues after saving");
 ```
 
-## 7.7 · Exceptions in `async void`
+## 7.14 · Exceptions in `async void`
 
 An exception thrown in an `async void` method cannot be caught by the caller: there is no task to store it in, so it crashes the process.
 
@@ -975,7 +1185,7 @@ catch (InvalidOperationException)
 }
 ```
 
-## 7.8 · Exceptions in `async Task`
+## 7.15 · Exceptions in `async Task`
 
 - An exception thrown in an `async Task` method is stored in its task and thrown again when the task is awaited.
 - A task that is never awaited hides its exception.
@@ -997,7 +1207,7 @@ catch (InvalidOperationException e)
 }
 ```
 
-## 7.9 · Exceptions with `Task.WhenAll`
+## 7.16 · Exceptions with `Task.WhenAll`
 
 `await Task.WhenAll(...)` throws only the **first** exception; all of them are in `task.Exception` (an `AggregateException`).
 
@@ -1015,7 +1225,7 @@ catch (InvalidOperationException e)
 }
 ```
 
-## 7.10 · Hidden `async void`
+## 7.17 · Hidden `async void`
 
 An `async` lambda passed as an `Action` is `async void` too, with the same problems:
 
@@ -1031,7 +1241,7 @@ players.ForEach(async player => await NotifyAsync(player));
 await Task.WhenAll(players.Select(player => NotifyAsync(player)));
 ```
 
-## 7.11 · Running operations at the same time
+## 7.18 · Running operations at the same time
 
 ```{.csharp}
 int SlowCalculation()
@@ -1056,7 +1266,7 @@ var calculation = SlowCalculation();
 Console.WriteLine($"One after another: {sequentialStopwatch.ElapsedMilliseconds} ms");
 ```
 
-## 7.12 · Starting both before awaiting
+## 7.19 · Starting both before awaiting
 
 ```{.csharp}
 var concurrentStopwatch = Stopwatch.StartNew();
@@ -1073,7 +1283,7 @@ Console.WriteLine($"At the same time: {concurrentStopwatch.ElapsedMilliseconds} 
 - `Task.Run` is needed for the calculation: it has no `await`, so calling it directly would run it synchronously.
 - Real HTTP calls use an `HttpClient` from `IHttpClientFactory`. A `new HttpClient()` per call exhausts the available sockets under load.
 
-## 7.13 · Non-blocking delay
+## 7.20 · Non-blocking delay
 
 - `Thread.Sleep()` blocks the current thread.
 - `await Task.Delay()` registers a timer and releases the thread; the method continues when the time has passed.
@@ -1092,7 +1302,7 @@ await Task.WhenAll(Enumerable.Range(0, 100).Select(_ => Task.Delay(100)));
 Console.WriteLine($"Task.Delay: {delayStopwatch.ElapsedMilliseconds} ms");
 ```
 
-## 7.14 · Thread blocking example with `Task.Delay`
+## 7.21 · Thread blocking example with `Task.Delay`
 
 The same 10 actions as on slide 2.12 (Thread blocking), with `await Task.Delay` instead of `Thread.Sleep`:
 
@@ -1119,7 +1329,7 @@ await Task.WhenAll(Enumerable.Range(0, 10).Select(id => RunActionAsync(id)));
 Console.WriteLine($"Took {asyncStopwatch.ElapsedMilliseconds} ms, started by {startingThreads.Count} thread(s)");
 ```
 
-## 7.15 · Starting a task
+## 7.22 · Starting a task
 
 - A task returned by an `async` method is already running.
 - `Task.Run` queues the work to the thread pool and returns a running task.
@@ -1136,7 +1346,7 @@ coldTask.Start();
 await coldTask;
 ```
 
-## 7.16 · Where continuations run
+## 7.23 · Where continuations run
 
 - 100 tasks do not need 100 threads: the continuations are run by a few thread pool threads.
 - In UI apps the continuation returns to the UI thread (through the `SynchronizationContext`), so controls can be updated after `await`.
@@ -1158,7 +1368,7 @@ await Task.WhenAll(manyTasks);
 Console.WriteLine($"100 tasks ran on {usedThreads.Count} threads");
 ```
 
-## 7.17 · `ConfigureAwait(false)`
+## 7.24 · `ConfigureAwait(false)`
 
 - `await task.ConfigureAwait(false)` tells that the continuation does not need to return to the original context (e.g. the UI thread).
 - It is used in library code (NuGet packages), which may be called from UI apps.
