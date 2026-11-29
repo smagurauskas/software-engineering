@@ -1,0 +1,15 @@
+# The same image as Dockerfile, but with the layers in a cache-unfriendly order:
+# used in the lecture to show why the order matters. Do not copy this one.
+# #region naive
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+# Everything at once: any change to any file invalidates this layer and all after it
+COPY . .
+RUN dotnet publish WordGame.Api -o /app
+# #endregion naive
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
+WORKDIR /app
+COPY --from=build /app .
+USER $APP_UID
+ENTRYPOINT ["dotnet", "WordGame.Api.dll"]

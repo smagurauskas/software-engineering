@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 190" width="1100" height="190" role="img" aria-labelledby="t d">
+<title id="t">The cache is per builder</title>
+<desc id="d">A developer machine keeps its build cache between builds. A fresh CI runner starts with an empty cache, unless the cache is exported to and imported from a shared cache, such as GitHub Actions&#x27; cache (type=gha).</desc>
+<defs><marker id="a257de0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#257de0"/></marker></defs>
+<rect width="1100" height="190" fill="#ffffff"/>
+<g font-family="'Source Sans Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+<rect x="20.0" y="40.0" width="280.0" height="110.0" rx="8" fill="#e2f3e5" stroke="#008a17" stroke-width="1.5"/>
+<text x="160.0" y="82.7" font-size="19" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">developer machine</text>
+<text x="160.0" y="107.4" font-size="19" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">cache kept between builds</text>
+<circle cx="290.0" cy="40.0" r="14" fill="#008a17" stroke="#ffffff" stroke-width="2"/>
+<path d="M283.7,40.0 L288.6,45.6 L297.0,34.4" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="370.0" y="40.0" width="280.0" height="110.0" rx="8" fill="#fbe3e3" stroke="#d62f30" stroke-width="1.5"/>
+<text x="510.0" y="82.7" font-size="19" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">fresh CI runner</text>
+<text x="510.0" y="107.4" font-size="19" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">empty cache every run</text>
+<circle cx="640.0" cy="40.0" r="14" fill="#d62f30" stroke="#ffffff" stroke-width="2"/>
+<path d="M634.4,34.4 L645.6,45.6 M645.6,34.4 L634.4,45.6" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="820.0" y="40.0" width="270.0" height="110.0" rx="8" fill="#e3effc" stroke="#257de0" stroke-width="1.5"/>
+<text x="955.0" y="71.6" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">shared cache</text>
+<text x="955.0" y="95.0" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">GitHub Actions cache</text>
+<text x="955.0" y="118.4" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">type=gha</text>
+<line x1="654.0" y1="72.0" x2="816.0" y2="72.0" stroke="#257de0" stroke-width="2" stroke-linecap="round" marker-end="url(#a257de0)"/>
+<text x="735.0" y="58.0" font-size="16" text-anchor="middle" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">cache-to</text>
+<line x1="816.0" y1="120.0" x2="654.0" y2="120.0" stroke="#257de0" stroke-width="2" stroke-linecap="round" marker-end="url(#a257de0)"/>
+<text x="735.0" y="136.0" font-size="16" text-anchor="middle" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">cache-from (next run)</text>
+</g>
+</svg>

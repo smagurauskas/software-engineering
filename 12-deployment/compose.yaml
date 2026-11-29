@@ -1,0 +1,38 @@
+# The API and its database, started together:
+#   docker compose up --build --wait     build the image and start everything
+#   docker compose down -v               stop everything and delete the data
+# #region compose
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: wordgame
+      POSTGRES_PASSWORD: devpassword
+    # The database answers only when it accepts connections, not as soon as the container runs
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d wordgame"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    # No ports: only the API reaches the database, over the network compose creates
+
+  api:
+    build: .
+    image: wordgame-api
+    environment:
+      # Services reach each other by their name, here `db`
+      # (GSS encryption is turned off because the runtime image has no Kerberos libraries)
+      Database__ConnectionString: "Host=db;Database=wordgame;Username=postgres;Password=devpassword;Gss Encryption Mode=Disable"
+    ports:
+      # host:container. 8080 on the host, because macOS uses 5000 for AirPlay
+      - "${API_PORT:-8080}:8080"
+    depends_on:
+      db:
+        # Start the API only once the database passes its health check
+        condition: service_healthy
+
+volumes:
+  db-data:
+# #endregion compose

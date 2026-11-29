@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 400" width="1100" height="400" role="img" aria-labelledby="t d">
+<title id="t">Workflow, jobs and steps</title>
+<desc id="d">A workflow file is started by events. It contains jobs; each job runs on its own fresh runner, and jobs run in parallel unless one needs another. A job is a sequence of steps: shell commands or actions; a failing step fails the job.</desc>
+<defs><marker id="a8a8a8a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a8a8a"/></marker><marker id="af47230" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f47230"/></marker></defs>
+<rect width="1100" height="400" fill="#ffffff"/>
+<g font-family="'Source Sans Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+<rect x="10.0" y="10.0" width="1080.0" height="380.0" rx="8" fill="#ffffff" stroke="#5c5c5c" stroke-width="1.5"/>
+<text x="30.0" y="38.0" font-size="20" text-anchor="start" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="700" font-family="'Source Code Pro', Consolas, Menlo, monospace">.github/workflows/ci.yml</text>
+<text x="1070.0" y="38.0" font-size="18" text-anchor="end" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve" font-family="'Source Code Pro', Consolas, Menlo, monospace">on: push, pull_request</text>
+<rect x="40.0" y="70.0" width="300.0" height="250.0" rx="8" fill="#e3effc" stroke="#257de0" stroke-width="1.5"/>
+<text x="190.0" y="96.0" font-size="20" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="700" font-family="'Source Code Pro', Consolas, Menlo, monospace">job: test</text>
+<text x="190.0" y="122.0" font-size="16" text-anchor="middle" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">fresh VM: runner 1</text>
+<rect x="60.0" y="140.0" width="260.0" height="46.0" rx="4" fill="#ffffff" stroke="#257de0" stroke-width="1.5"/>
+<text x="190.0" y="163.0" font-size="16" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-family="'Source Code Pro', Consolas, Menlo, monospace">uses: actions/checkout</text>
+<rect x="60.0" y="200.0" width="260.0" height="46.0" rx="4" fill="#ffffff" stroke="#257de0" stroke-width="1.5"/>
+<text x="190.0" y="223.0" font-size="16" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-family="'Source Code Pro', Consolas, Menlo, monospace">run: dotnet build</text>
+<line x1="190.0" y1="187.0" x2="190.0" y2="198.0" stroke="#8a8a8a" stroke-width="1.5" stroke-linecap="round" marker-end="url(#a8a8a8a)"/>
+<rect x="60.0" y="260.0" width="260.0" height="46.0" rx="4" fill="#ffffff" stroke="#257de0" stroke-width="1.5"/>
+<text x="190.0" y="283.0" font-size="16" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-family="'Source Code Pro', Consolas, Menlo, monospace">run: dotnet test</text>
+<line x1="190.0" y1="247.0" x2="190.0" y2="258.0" stroke="#8a8a8a" stroke-width="1.5" stroke-linecap="round" marker-end="url(#a8a8a8a)"/>
+<rect x="400.0" y="70.0" width="300.0" height="250.0" rx="8" fill="#e3effc" stroke="#257de0" stroke-width="1.5"/>
+<text x="550.0" y="96.0" font-size="20" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="700" font-family="'Source Code Pro', Consolas, Menlo, monospace">job: render</text>
+<text x="550.0" y="122.0" font-size="16" text-anchor="middle" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">fresh VM: runner 2</text>
+<rect x="420.0" y="140.0" width="260.0" height="46.0" rx="4" fill="#ffffff" stroke="#257de0" stroke-width="1.5"/>
+<text x="550.0" y="163.0" font-size="16" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-family="'Source Code Pro', Consolas, Menlo, monospace">uses: actions/checkout</text>
+<rect x="420.0" y="200.0" width="260.0" height="46.0" rx="4" fill="#ffffff" stroke="#257de0" stroke-width="1.5"/>
+<text x="550.0" y="223.0" font-size="16" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-family="'Source Code Pro', Consolas, Menlo, monospace">run: dotnet build</text>
+<line x1="550.0" y1="187.0" x2="550.0" y2="198.0" stroke="#8a8a8a" stroke-width="1.5" stroke-linecap="round" marker-end="url(#a8a8a8a)"/>
+<rect x="420.0" y="260.0" width="260.0" height="46.0" rx="4" fill="#ffffff" stroke="#257de0" stroke-width="1.5"/>
+<text x="550.0" y="283.0" font-size="16" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-family="'Source Code Pro', Consolas, Menlo, monospace">run: dotnet test</text>
+<line x1="550.0" y1="247.0" x2="550.0" y2="258.0" stroke="#8a8a8a" stroke-width="1.5" stroke-linecap="round" marker-end="url(#a8a8a8a)"/>
+<rect x="760.0" y="70.0" width="300.0" height="250.0" rx="8" fill="#e3effc" stroke="#257de0" stroke-width="1.5"/>
+<text x="910.0" y="96.0" font-size="20" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="700" font-family="'Source Code Pro', Consolas, Menlo, monospace">job: deploy</text>
+<text x="910.0" y="122.0" font-size="16" text-anchor="middle" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">fresh VM: runner 3</text>
+<rect x="780.0" y="140.0" width="260.0" height="46.0" rx="4" fill="#ffffff" stroke="#257de0" stroke-width="1.5"/>
+<text x="910.0" y="163.0" font-size="16" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-family="'Source Code Pro', Consolas, Menlo, monospace">uses: actions/checkout</text>
+<rect x="780.0" y="200.0" width="260.0" height="46.0" rx="4" fill="#ffffff" stroke="#257de0" stroke-width="1.5"/>
+<text x="910.0" y="223.0" font-size="16" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-family="'Source Code Pro', Consolas, Menlo, monospace">run: dotnet build</text>
+<line x1="910.0" y1="187.0" x2="910.0" y2="198.0" stroke="#8a8a8a" stroke-width="1.5" stroke-linecap="round" marker-end="url(#a8a8a8a)"/>
+<rect x="780.0" y="260.0" width="260.0" height="46.0" rx="4" fill="#ffffff" stroke="#257de0" stroke-width="1.5"/>
+<text x="910.0" y="283.0" font-size="16" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-family="'Source Code Pro', Consolas, Menlo, monospace">run: dotnet test</text>
+<line x1="910.0" y1="247.0" x2="910.0" y2="258.0" stroke="#8a8a8a" stroke-width="1.5" stroke-linecap="round" marker-end="url(#a8a8a8a)"/>
+<path d="M190,324 L190,350 L910,350 L910,326" fill="none" stroke="#f47230" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#af47230)"/>
+<text x="550.0" y="370.0" font-size="16" text-anchor="middle" dominant-baseline="central" fill="#f47230" xml:space="preserve" font-family="'Source Code Pro', Consolas, Menlo, monospace">deploy needs: test — runs after it</text>
+<text x="560.0" y="38.0" font-size="16" text-anchor="middle" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve" font-style="italic">test and render run in parallel</text>
+</g>
+</svg>

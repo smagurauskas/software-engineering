@@ -14,6 +14,9 @@ markdown with a small amount of front matter).
 - [Quarto CLI](https://quarto.org/docs/get-started/) — renders pages and slides
 - [.NET 10 SDK](https://dotnet.microsoft.com/download) — runs the lecture code
 - Python 3 — runs the verification script (no packages needed)
+- A container engine (Docker Desktop, Podman Desktop, Rancher Desktop or Docker
+  Engine) — only for the demos that use containers (`08-persistence/`,
+  `12-deployment/`)
 - [Node.js](https://nodejs.org) 22+ — only for the lectures with a web frontend
   (`07-testing/`, `10-ui-ux/`). The UI/UX lecture embeds playable examples: run
   `npm install && npm run build` in `10-ui-ux/WordGame.Ux.Web` before rendering
@@ -49,7 +52,10 @@ several small cells over one large one.
 
 - Text should be in passive tense where possible.
 - Use mermaid diagrams (` ```{mermaid} ` blocks) instead of image
-  diagrams where possible.
+  diagrams where possible. Diagrams mermaid cannot draw (stacks, charts,
+  timelines) are generated as SVG by `tools/diagrams/` - e.g.
+  `python tools/diagrams/lecture12.py` - and used with the `.diagram` class,
+  which makes them fill the free space of their slide.
 - Prefer open source examples and tools where possible.
 
 ## Contributing

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="900" height="400" role="img" aria-labelledby="t d">
+<title id="t">What a container image packages</title>
+<desc id="d">The image packages everything above the kernel: the application, the .NET runtime, system packages like openssl and ICU, and the operating system userland. The Linux kernel belongs to the host and is shared by all containers.</desc>
+<defs></defs>
+<rect width="900" height="400" fill="#ffffff"/>
+<g font-family="'Source Sans Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+<rect x="150.0" y="20.0" width="600.0" height="290.0" rx="12" fill="#ffffff" stroke="#257de0" stroke-width="2.5"/>
+<text x="170.0" y="46.0" font-size="20" text-anchor="start" dominant-baseline="central" fill="#257de0" xml:space="preserve" font-weight="700">container image</text>
+<rect x="175.0" y="70.0" width="550.0" height="50.0" rx="6" fill="#e3effc" stroke="#257de0" stroke-width="1.5"/>
+<text x="195.0" y="95.0" font-size="21" text-anchor="start" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="600">WordGame.Api</text>
+<text x="705.0" y="95.0" font-size="18" text-anchor="end" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">your application</text>
+<rect x="175.0" y="128.0" width="550.0" height="50.0" rx="6" fill="#e3effc" stroke="#257de0" stroke-width="1.5"/>
+<text x="195.0" y="153.0" font-size="21" text-anchor="start" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="600">.NET runtime</text>
+<text x="705.0" y="153.0" font-size="18" text-anchor="end" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">ASP.NET Core 10</text>
+<rect x="175.0" y="186.0" width="550.0" height="50.0" rx="6" fill="#e3effc" stroke="#257de0" stroke-width="1.5"/>
+<text x="195.0" y="211.0" font-size="21" text-anchor="start" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="600">system packages</text>
+<text x="705.0" y="211.0" font-size="18" text-anchor="end" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">openssl, ICU, tzdata, …</text>
+<rect x="175.0" y="244.0" width="550.0" height="50.0" rx="6" fill="#e3effc" stroke="#257de0" stroke-width="1.5"/>
+<text x="195.0" y="269.0" font-size="21" text-anchor="start" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="600">OS userland</text>
+<text x="705.0" y="269.0" font-size="18" text-anchor="end" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">Ubuntu files: libc, shell, …</text>
+<rect x="60.0" y="325.0" width="780.0" height="60.0" rx="8" fill="#f4f4f4" stroke="#5c5c5c" stroke-width="1.5"/>
+<text x="450.0" y="355.0" font-size="20" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">Linux kernel — belongs to the host, shared by all containers</text>
+</g>
+</svg>

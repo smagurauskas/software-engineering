@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 420" width="1000" height="420" role="img" aria-labelledby="t d">
+<title id="t">Liveness and readiness</title>
+<desc id="d">Live and ready: the instance gets traffic. Live but not ready: it keeps running but gets no traffic until it is ready. Not live: the platform restarts it.</desc>
+<defs></defs>
+<rect width="1000" height="420" fill="#ffffff"/>
+<g font-family="'Source Sans Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+<text x="410.0" y="30.0" font-size="21" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="700">ready</text>
+<text x="790.0" y="30.0" font-size="21" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="700">not ready</text>
+<text x="190.0" y="125.0" font-size="21" text-anchor="end" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="700">live</text>
+<text x="190.0" y="265.0" font-size="21" text-anchor="end" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="700">not live</text>
+<rect x="224.0" y="64.0" width="372.0" height="122.0" rx="8" fill="#e2f3e5" stroke="#008a17" stroke-width="1.5"/>
+<text x="410.0" y="125.0" font-size="22" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="600">gets traffic</text>
+<rect x="604.0" y="64.0" width="372.0" height="122.0" rx="8" fill="#fdf3d8" stroke="#d2a106" stroke-width="1.5"/>
+<text x="790.0" y="112.0" font-size="20" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">keeps running,</text>
+<text x="790.0" y="138.0" font-size="20" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">gets no traffic until ready</text>
+<rect x="224.0" y="194.0" width="752.0" height="142.0" rx="8" fill="#fbe3e3" stroke="#d62f30" stroke-width="1.5"/>
+<text x="600.0" y="265.0" font-size="22" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="600">restarted by the platform</text>
+<text x="600.0" y="378.3" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">/health/live: the process answers</text>
+<text x="600.0" y="401.7" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">/health/ready: … and the database is reachable</text>
+</g>
+</svg>

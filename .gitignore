@@ -18,6 +18,10 @@ bin/
 obj/
 *.user
 **.lscache
+TestResults/
+
+# Python bytecode (written when a script imports another module)
+__pycache__/
 
 # Jupyter (legacy notebooks)
 .ipynb_checkpoints/

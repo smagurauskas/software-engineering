@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420" role="img" aria-labelledby="t d">
+<title id="t">The later a configuration error is found, the more it costs</title>
+<desc id="d">Conceptual chart. Found at startup, the deployment stops and the old version keeps serving. Found by the first request that needs it, users get errors. Found hours later by a user, much more is affected.</desc>
+<defs><marker id="a5c5c5c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5c5c5c"/></marker></defs>
+<rect width="900" height="420" fill="#ffffff"/>
+<g font-family="'Source Sans Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+<line x1="80.0" y1="340.0" x2="870.0" y2="340.0" stroke="#5c5c5c" stroke-width="1.5" stroke-linecap="round" marker-end="url(#a5c5c5c)"/>
+<line x1="80.0" y1="340.0" x2="80.0" y2="30.0" stroke="#5c5c5c" stroke-width="1.5" stroke-linecap="round" marker-end="url(#a5c5c5c)"/>
+<text x="470.0" y="392.0" font-size="21" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">When the configuration error is noticed →</text>
+<text x="44.0" y="190.0" font-size="21" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" transform="rotate(-90 44.0 190.0)">Damage →</text>
+<path d="M80.0,322.0 L87.8,321.8 L95.6,321.5 L103.4,321.1 L111.2,320.5 L119.0,319.9 L126.8,319.1 L134.6,318.3 L142.4,317.5 L150.2,316.5 L158.0,315.5 L165.8,314.5 L173.6,313.3 L181.4,312.1 L189.2,310.9 L197.0,309.6 L204.8,308.3 L212.6,306.9 L220.4,305.4 L228.2,303.9 L236.0,302.4 L243.8,300.8 L251.6,299.1 L259.4,297.4 L267.2,295.7 L275.0,293.9 L282.8,292.1 L290.6,290.2 L298.4,288.3 L306.2,286.4 L314.0,284.4 L321.8,282.4 L329.6,280.3 L337.4,278.2 L345.2,276.1 L353.0,273.9 L360.8,271.7 L368.6,269.4 L376.4,267.1 L384.2,264.8 L392.0,262.4 L399.8,260.0 L407.6,257.6 L415.4,255.1 L423.2,252.6 L431.0,250.1 L438.8,247.5 L446.6,244.9 L454.4,242.3 L462.2,239.6 L470.0,236.9 L477.8,234.2 L485.6,231.4 L493.4,228.6 L501.2,225.7 L509.0,222.9 L516.8,220.0 L524.6,217.0 L532.4,214.1 L540.2,211.1 L548.0,208.1 L555.8,205.0 L563.6,201.9 L571.4,198.8 L579.2,195.7 L587.0,192.5 L594.8,189.3 L602.6,186.1 L610.4,182.8 L618.2,179.5 L626.0,176.2 L633.8,172.8 L641.6,169.5 L649.4,166.1 L657.2,162.6 L665.0,159.2 L672.8,155.7 L680.6,152.2 L688.4,148.6 L696.2,145.1 L704.0,141.5 L711.8,137.8 L719.6,134.2 L727.4,130.5 L735.2,126.8 L743.0,123.1 L750.8,119.3 L758.6,115.5 L766.4,111.7 L774.2,107.9 L782.0,104.0 L789.8,100.1 L797.6,96.2 L805.4,92.3 L813.2,88.3 L821.0,84.3 L828.8,80.3 L836.6,76.3 L844.4,72.2 L852.2,68.1 L860.0,64.0" fill="none" stroke="#1f1f1f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="103.4" cy="321.1" r="9" fill="#008a17" stroke="#ffffff" stroke-width="2"/>
+<text x="103.4" y="201.1" font-size="20" text-anchor="start" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="700">at startup</text>
+<text x="103.4" y="227.0" font-size="17" text-anchor="start" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">deployment stops,</text>
+<text x="103.4" y="249.1" font-size="17" text-anchor="start" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">old version keeps serving</text>
+<circle cx="431.0" cy="250.1" r="9" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="451.0" y="290.1" font-size="20" text-anchor="start" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="700">first request that needs it</text>
+<text x="451.0" y="316.1" font-size="17" text-anchor="start" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">users get errors</text>
+<circle cx="821.0" cy="84.3" r="9" fill="#d62f30" stroke="#ffffff" stroke-width="2"/>
+<text x="797.0" y="234.3" font-size="20" text-anchor="end" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="700">hours later, by a user</text>
+<text x="797.0" y="260.3" font-size="17" text-anchor="end" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">data and trust affected</text>
+<text x="103.4" y="362.0" font-size="17" text-anchor="start" dominant-baseline="central" fill="#008a17" xml:space="preserve" font-family="'Source Code Pro', Consolas, Menlo, monospace">ValidateOnStart</text>
+</g>
+</svg>

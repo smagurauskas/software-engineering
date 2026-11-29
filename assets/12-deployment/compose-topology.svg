@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 420" width="1100" height="420" role="img" aria-labelledby="t d">
+<title id="t">What compose.yaml starts</title>
+<desc id="d">On the host, port 8080 leads to the api container. The api and db containers share a network created by compose, where the api reaches the database as db:5432. The database port is not published to the host. The database files are kept in the db-data volume. The api starts only once the database is healthy.</desc>
+<defs><marker id="a257de0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#257de0"/></marker><marker id="a5c5c5c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5c5c5c"/></marker><marker id="a8a8a8a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a8a8a"/></marker><marker id="ad2a106" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d2a106"/></marker></defs>
+<rect width="1100" height="420" fill="#ffffff"/>
+<g font-family="'Source Sans Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+<rect x="10.0" y="10.0" width="1080.0" height="400.0" rx="8" fill="#ffffff" stroke="#5c5c5c" stroke-width="1.5"/>
+<text x="30.0" y="36.0" font-size="20" text-anchor="start" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="700">host machine</text>
+<rect x="30.0" y="150.0" width="160.0" height="70.0" rx="8" fill="#f4f4f4" stroke="#bdbdbd" stroke-width="1.5"/>
+<text x="110.0" y="172.7" font-size="19" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-family="'Source Code Pro', Consolas, Menlo, monospace">localhost</text>
+<text x="110.0" y="197.3" font-size="19" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-family="'Source Code Pro', Consolas, Menlo, monospace">:8080</text>
+<rect x="230.0" y="60.0" width="660.0" height="270.0" rx="8" fill="#f4f4f4" stroke="#5c5c5c" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="250.0" y="86.0" font-size="18" text-anchor="start" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve" font-style="italic">network created by compose</text>
+<rect x="250.0" y="110.0" width="230.0" height="150.0" rx="8" fill="#e3effc" stroke="#257de0" stroke-width="1.5"/>
+<text x="365.0" y="160.3" font-size="19" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">api</text>
+<text x="365.0" y="185.0" font-size="19" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">wordgame-api</text>
+<text x="365.0" y="209.7" font-size="19" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">port 8080</text>
+<rect x="640.0" y="110.0" width="230.0" height="150.0" rx="8" fill="#fde8dd" stroke="#f47230" stroke-width="1.5"/>
+<text x="755.0" y="147.9" font-size="19" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">db</text>
+<text x="755.0" y="172.6" font-size="19" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">postgres:17-alpine</text>
+<text x="755.0" y="197.3" font-size="19" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">port 5432</text>
+<text x="755.0" y="222.1" font-size="19" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">healthcheck</text>
+<line x1="194.0" y1="185.0" x2="246.0" y2="185.0" stroke="#257de0" stroke-width="2.5" stroke-linecap="round" marker-end="url(#a257de0)"/>
+<line x1="484.0" y1="160.0" x2="636.0" y2="160.0" stroke="#8a8a8a" stroke-width="2" stroke-linecap="round" marker-end="url(#a8a8a8a)"/>
+<text x="560.0" y="146.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">db:5432</text>
+<line x1="636.0" y1="215.0" x2="484.0" y2="215.0" stroke="#5c5c5c" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#a5c5c5c)"/>
+<text x="560.0" y="234.6" font-size="16" text-anchor="middle" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">healthy →</text>
+<text x="560.0" y="255.4" font-size="16" text-anchor="middle" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">start api</text>
+<path d="M930,140 v80 a60,16 0 0 0 120,0 v-80" fill="#fdf3d8" stroke="#d2a106" stroke-width="1.5"/><ellipse cx="990" cy="140" rx="60" ry="16" fill="#fdf3d8" stroke="#d2a106" stroke-width="1.5"/>
+<text x="990.0" y="178.9" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">volume</text>
+<text x="990.0" y="201.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">db-data</text>
+<line x1="874.0" y1="185.0" x2="926.0" y2="185.0" stroke="#d2a106" stroke-width="2" stroke-linecap="round" marker-end="url(#ad2a106)"/>
+<text x="990.0" y="270.2" font-size="15" text-anchor="middle" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">data survives</text>
+<text x="990.0" y="289.8" font-size="15" text-anchor="middle" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">the container</text>
+<circle cx="730.0" cy="345.0" r="13" fill="#d62f30" stroke="#ffffff" stroke-width="2"/>
+<path d="M724.8,339.8 L735.2,350.2 M735.2,339.8 L724.8,350.2" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="752.0" y="345.0" font-size="17" text-anchor="start" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">port 5432 not published to the host</text>
+</g>
+</svg>

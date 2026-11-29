@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1150 220" width="1150" height="220" role="img" aria-labelledby="t d">
+<title id="t">From JSON to an environment variable</title>
+<desc id="d">The nested JSON value Database.ConnectionString becomes the configuration key Database:ConnectionString, written as the environment variable Database__ConnectionString because not every OS allows &#x27;:&#x27; in variable names.</desc>
+<defs><marker id="a8a8a8a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a8a8a"/></marker></defs>
+<rect width="1150" height="220" fill="#ffffff"/>
+<g font-family="'Source Sans Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+<rect x="10.0" y="40.0" width="320.0" height="150.0" rx="8" fill="#f4f4f4" stroke="#bdbdbd" stroke-width="1.5"/>
+<text x="24.0" y="91.6" font-size="18" text-anchor="start" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-family="'Source Code Pro', Consolas, Menlo, monospace">{ &quot;Database&quot;: {</text>
+<text x="24.0" y="115.0" font-size="18" text-anchor="start" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-family="'Source Code Pro', Consolas, Menlo, monospace">    &quot;ConnectionString&quot;:</text>
+<text x="24.0" y="138.4" font-size="18" text-anchor="start" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-family="'Source Code Pro', Consolas, Menlo, monospace">      &quot;Host=db;...&quot; } }</text>
+<text x="170.0" y="18.0" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">appsettings.json</text>
+<rect x="420.0" y="85.0" width="310.0" height="60.0" rx="8" fill="#e3effc" stroke="#257de0" stroke-width="1.5"/>
+<text x="575.0" y="115.0" font-size="19" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-family="'Source Code Pro', Consolas, Menlo, monospace">Database:ConnectionString</text>
+<text x="575.0" y="62.0" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">configuration key</text>
+<rect x="820.0" y="85.0" width="320.0" height="60.0" rx="8" fill="#fde8dd" stroke="#f47230" stroke-width="1.5"/>
+<text x="980.0" y="115.0" font-size="19" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-family="'Source Code Pro', Consolas, Menlo, monospace">Database__ConnectionString</text>
+<text x="980.0" y="62.0" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">environment variable</text>
+<line x1="334.0" y1="115.0" x2="416.0" y2="115.0" stroke="#8a8a8a" stroke-width="2" stroke-linecap="round" marker-end="url(#a8a8a8a)"/>
+<text x="375.0" y="101.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">nesting</text>
+<line x1="734.0" y1="115.0" x2="816.0" y2="115.0" stroke="#8a8a8a" stroke-width="2" stroke-linecap="round" marker-end="url(#a8a8a8a)"/>
+<text x="775.0" y="101.0" font-size="19" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="700">: → __</text>
+</g>
+</svg>

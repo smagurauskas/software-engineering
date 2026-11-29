@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1150 400" width="1150" height="400" role="img" aria-labelledby="t d">
+<title id="t">What happens when the application starts</title>
+<desc id="d">Container starts, options are validated, migrations are applied, the server listens, the application is live, then ready, then it gets traffic. Each failure stops it at its step: wrong CPU architecture at the start, invalid configuration at validation, an unreachable database at migrations, a taken port at listening; a database that goes down later makes it not ready.</desc>
+<defs><marker id="a8a8a8a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a8a8a"/></marker></defs>
+<rect width="1150" height="400" fill="#ffffff"/>
+<g font-family="'Source Sans Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+<rect x="10.0" y="110.0" width="140.0" height="76.0" rx="8" fill="#e3effc" stroke="#257de0" stroke-width="1.5"/>
+<text x="80.0" y="136.3" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">container</text>
+<text x="80.0" y="159.7" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">starts</text>
+<line x1="80.0" y1="190.0" x2="80.0" y2="236.0" stroke="#d62f30" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="4 4"/>
+<circle cx="80.0" cy="236.0" r="12" fill="#d62f30" stroke="#ffffff" stroke-width="2"/>
+<path d="M75.2,231.2 L84.8,240.8 M84.8,231.2 L75.2,240.8" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="80.0" y="266.2" font-size="15" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">wrong CPU architecture:</text>
+<text x="80.0" y="285.8" font-size="15" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">exec format error</text>
+<rect x="170.0" y="110.0" width="140.0" height="76.0" rx="8" fill="#e3effc" stroke="#257de0" stroke-width="1.5"/>
+<text x="240.0" y="136.3" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">options</text>
+<text x="240.0" y="159.7" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">validated</text>
+<line x1="152.0" y1="148.0" x2="167.0" y2="148.0" stroke="#8a8a8a" stroke-width="2" stroke-linecap="round" marker-end="url(#a8a8a8a)"/>
+<line x1="240.0" y1="190.0" x2="240.0" y2="306.0" stroke="#d62f30" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="4 4"/>
+<circle cx="240.0" cy="306.0" r="12" fill="#d62f30" stroke="#ffffff" stroke-width="2"/>
+<path d="M235.2,301.2 L244.8,310.8 M244.8,301.2 L235.2,310.8" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="240.0" y="336.2" font-size="15" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">missing / invalid config:</text>
+<text x="240.0" y="355.8" font-size="15" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">exits, lists errors</text>
+<rect x="330.0" y="110.0" width="140.0" height="76.0" rx="8" fill="#e3effc" stroke="#257de0" stroke-width="1.5"/>
+<text x="400.0" y="136.3" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">migrations</text>
+<text x="400.0" y="159.7" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">applied</text>
+<line x1="312.0" y1="148.0" x2="327.0" y2="148.0" stroke="#8a8a8a" stroke-width="2" stroke-linecap="round" marker-end="url(#a8a8a8a)"/>
+<line x1="400.0" y1="190.0" x2="400.0" y2="236.0" stroke="#d62f30" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="4 4"/>
+<circle cx="400.0" cy="236.0" r="12" fill="#d62f30" stroke="#ffffff" stroke-width="2"/>
+<path d="M395.2,231.2 L404.8,240.8 M404.8,231.2 L395.2,240.8" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="400.0" y="266.2" font-size="15" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">database unreachable:</text>
+<text x="400.0" y="285.8" font-size="15" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">exits</text>
+<rect x="490.0" y="110.0" width="140.0" height="76.0" rx="8" fill="#e3effc" stroke="#257de0" stroke-width="1.5"/>
+<text x="560.0" y="136.3" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">server</text>
+<text x="560.0" y="159.7" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">listens</text>
+<line x1="472.0" y1="148.0" x2="487.0" y2="148.0" stroke="#8a8a8a" stroke-width="2" stroke-linecap="round" marker-end="url(#a8a8a8a)"/>
+<line x1="560.0" y1="190.0" x2="560.0" y2="306.0" stroke="#d62f30" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="4 4"/>
+<circle cx="560.0" cy="306.0" r="12" fill="#d62f30" stroke="#ffffff" stroke-width="2"/>
+<path d="M555.2,301.2 L564.8,310.8 M564.8,301.2 L555.2,310.8" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="560.0" y="336.2" font-size="15" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">port already taken:</text>
+<text x="560.0" y="355.8" font-size="15" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">exits</text>
+<rect x="650.0" y="110.0" width="140.0" height="76.0" rx="8" fill="#e3effc" stroke="#257de0" stroke-width="1.5"/>
+<text x="720.0" y="148.0" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">live</text>
+<line x1="632.0" y1="148.0" x2="647.0" y2="148.0" stroke="#8a8a8a" stroke-width="2" stroke-linecap="round" marker-end="url(#a8a8a8a)"/>
+<rect x="810.0" y="110.0" width="140.0" height="76.0" rx="8" fill="#e3effc" stroke="#257de0" stroke-width="1.5"/>
+<text x="880.0" y="148.0" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">ready</text>
+<line x1="792.0" y1="148.0" x2="807.0" y2="148.0" stroke="#8a8a8a" stroke-width="2" stroke-linecap="round" marker-end="url(#a8a8a8a)"/>
+<line x1="880.0" y1="190.0" x2="880.0" y2="306.0" stroke="#d62f30" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="4 4"/>
+<circle cx="880.0" cy="306.0" r="12" fill="#d62f30" stroke="#ffffff" stroke-width="2"/>
+<path d="M875.2,301.2 L884.8,310.8 M884.8,301.2 L875.2,310.8" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="880.0" y="336.2" font-size="15" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">database down later:</text>
+<text x="880.0" y="355.8" font-size="15" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">no traffic</text>
+<rect x="970.0" y="110.0" width="140.0" height="76.0" rx="8" fill="#e2f3e5" stroke="#008a17" stroke-width="1.5"/>
+<text x="1040.0" y="136.3" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">gets</text>
+<text x="1040.0" y="159.7" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">traffic</text>
+<line x1="952.0" y1="148.0" x2="967.0" y2="148.0" stroke="#8a8a8a" stroke-width="2" stroke-linecap="round" marker-end="url(#a8a8a8a)"/>
+<text x="575.0" y="40.0" font-size="20" text-anchor="middle" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve" font-style="italic">each problem stops the start at its step — before users see it</text>
+</g>
+</svg>

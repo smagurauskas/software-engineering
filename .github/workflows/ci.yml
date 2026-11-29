@@ -10,6 +10,8 @@ jobs:
   # diagram or an invalid Quarto directive fails the build, not the lecture.
   render:
     runs-on: ubuntu-latest
+    # Killed after 10 minutes instead of the default 6 hours, if anything hangs
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: quarto-dev/quarto-actions/setup@v2
@@ -34,6 +36,8 @@ jobs:
   # See tools/verify_lectures.py and README.md for how this works.
   verify-code:
     runs-on: ubuntu-latest
+    # Killed after 10 minutes instead of the default 6 hours, if anything hangs
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -51,6 +55,8 @@ jobs:
   # The testing lecture demo (07-testing/): unit, integration and E2E tests.
   test-demo:
     runs-on: ubuntu-latest
+    # Killed after 10 minutes instead of the default 6 hours, if anything hangs
+    timeout-minutes: 10
     defaults:
       run:
         working-directory: 07-testing
@@ -82,6 +88,8 @@ jobs:
   # started by Testcontainers in the runner's Docker.
   persistence-demo:
     runs-on: ubuntu-latest
+    # Killed after 10 minutes instead of the default 6 hours, if anything hangs
+    timeout-minutes: 10
     defaults:
       run:
         working-directory: 08-persistence
@@ -98,6 +106,8 @@ jobs:
   # measure.py re-measures them and fails if the code and the reports drifted apart.
   construction-demo:
     runs-on: ubuntu-latest
+    # Killed after 10 minutes instead of the default 6 hours, if anything hangs
+    timeout-minutes: 10
     defaults:
       run:
         working-directory: 09-construction
@@ -118,3 +128,35 @@ jobs:
         run: |
           dotnet tool restore
           python3 measure.py --check
+
+  # The deployment lecture demo (12-deployment/): configuration and startup tests, then the
+  # container image is built, started with its database and checked to really start up.
+  deployment-demo:
+    strategy:
+      matrix:
+        # amd64 is what most servers run, arm64 what Apple Silicon Macs build and run
+        runner: [ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    # Killed after 10 minutes instead of the default 6 hours, if anything hangs
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: 12-deployment
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Test, with coverage
+        run: dotnet test --coverage --coverage-output-format cobertura --coverage-output coverage.cobertura.xml
+      # The summary is shown on the run's page: needs no extra permissions and works for PRs from forks
+      - name: Coverage summary
+        run: |
+          dotnet tool restore
+          dotnet reportgenerator -reports:"**/coverage.cobertura.xml" -targetdir:coverage -reporttypes:MarkdownSummaryGithub
+          cat coverage/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Build the image, start it and check that it starts up
+        run: ./smoke-test.sh
+      # What a Mac does when it builds for an amd64 server, and the other way around
+      - name: Build the image for the other CPU architecture
+        run: docker build --platform ${{ matrix.runner == 'ubuntu-latest' && 'linux/arm64' || 'linux/amd64' }} .

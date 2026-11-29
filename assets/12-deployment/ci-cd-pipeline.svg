@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1150 330" width="1150" height="330" role="img" aria-labelledby="t d">
+<title id="t">A CI/CD pipeline</title>
+<desc id="d">Continuous integration: a commit is built, tested and analyzed; on failure the developer gets feedback. Continuous delivery/deployment: the image is published, deployed to staging and tested, then deployed to production; if staging fails it is not promoted, if production is unhealthy it is rolled back.</desc>
+<defs><marker id="a008a17" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#008a17"/></marker><marker id="a8a8a8a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a8a8a"/></marker><marker id="ad62f30" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d62f30"/></marker></defs>
+<rect width="1150" height="330" fill="#ffffff"/>
+<g font-family="'Source Sans Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+<rect x="10.0" y="130.0" width="120.0" height="70.0" rx="8" fill="#f4f4f4" stroke="#bdbdbd" stroke-width="1.5"/>
+<text x="70.0" y="165.0" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">commit</text>
+<rect x="170.0" y="130.0" width="150.0" height="70.0" rx="8" fill="#e3effc" stroke="#257de0" stroke-width="1.5"/>
+<text x="245.0" y="153.3" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">build, test,</text>
+<text x="245.0" y="176.7" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">analyze</text>
+<line x1="133.0" y1="165.0" x2="167.0" y2="165.0" stroke="#8a8a8a" stroke-width="2" stroke-linecap="round" marker-end="url(#a8a8a8a)"/>
+<rect x="360.0" y="130.0" width="140.0" height="70.0" rx="8" fill="#fde8dd" stroke="#f47230" stroke-width="1.5"/>
+<text x="430.0" y="153.3" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">publish</text>
+<text x="430.0" y="176.7" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">image</text>
+<line x1="323.0" y1="165.0" x2="357.0" y2="165.0" stroke="#008a17" stroke-width="2" stroke-linecap="round" marker-end="url(#a008a17)"/>
+<rect x="540.0" y="130.0" width="140.0" height="70.0" rx="8" fill="#fde8dd" stroke="#f47230" stroke-width="1.5"/>
+<text x="610.0" y="153.3" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">deploy to</text>
+<text x="610.0" y="176.7" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">staging</text>
+<line x1="503.0" y1="165.0" x2="537.0" y2="165.0" stroke="#8a8a8a" stroke-width="2" stroke-linecap="round" marker-end="url(#a8a8a8a)"/>
+<rect x="720.0" y="130.0" width="140.0" height="70.0" rx="8" fill="#fde8dd" stroke="#f47230" stroke-width="1.5"/>
+<text x="790.0" y="153.3" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">smoke, accep-</text>
+<text x="790.0" y="176.7" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">tance tests</text>
+<line x1="683.0" y1="165.0" x2="717.0" y2="165.0" stroke="#8a8a8a" stroke-width="2" stroke-linecap="round" marker-end="url(#a8a8a8a)"/>
+<rect x="900.0" y="130.0" width="140.0" height="70.0" rx="8" fill="#fde8dd" stroke="#f47230" stroke-width="1.5"/>
+<text x="970.0" y="153.3" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">deploy to</text>
+<text x="970.0" y="176.7" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">production</text>
+<line x1="863.0" y1="165.0" x2="897.0" y2="165.0" stroke="#008a17" stroke-width="2" stroke-linecap="round" marker-end="url(#a008a17)"/>
+<circle cx="1080.0" cy="165.0" r="16" fill="#008a17" stroke="#ffffff" stroke-width="2"/>
+<path d="M1072.8,165.0 L1078.4,171.4 L1088.0,158.6" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="1043.0" y1="165.0" x2="1060.0" y2="165.0" stroke="#008a17" stroke-width="2" stroke-linecap="round" marker-end="url(#a008a17)"/>
+<line x1="245.0" y1="204.0" x2="245.0" y2="270.0" stroke="#d62f30" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#ad62f30)"/>
+<circle cx="245.0" cy="286.0" r="12" fill="#d62f30" stroke="#ffffff" stroke-width="2"/>
+<path d="M240.2,281.2 L249.8,290.8 M249.8,281.2 L240.2,290.8" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="245.0" y="316.0" font-size="16" text-anchor="middle" dominant-baseline="central" fill="#d62f30" xml:space="preserve">feedback to the developer</text>
+<line x1="790.0" y1="204.0" x2="790.0" y2="270.0" stroke="#d62f30" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#ad62f30)"/>
+<circle cx="790.0" cy="286.0" r="12" fill="#d62f30" stroke="#ffffff" stroke-width="2"/>
+<path d="M785.2,281.2 L794.8,290.8 M794.8,281.2 L785.2,290.8" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="790.0" y="316.0" font-size="16" text-anchor="middle" dominant-baseline="central" fill="#d62f30" xml:space="preserve">not promoted</text>
+<line x1="970.0" y1="204.0" x2="970.0" y2="270.0" stroke="#d62f30" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#ad62f30)"/>
+<circle cx="970.0" cy="286.0" r="12" fill="#d62f30" stroke="#ffffff" stroke-width="2"/>
+<path d="M965.2,281.2 L974.8,290.8 M974.8,281.2 L965.2,290.8" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="970.0" y="316.0" font-size="16" text-anchor="middle" dominant-baseline="central" fill="#d62f30" xml:space="preserve">roll back</text>
+<rect x="130.0" y="20.0" width="210.0" height="50.0" rx="6" fill="#e3effc" stroke="#257de0" stroke-width="1.5"/>
+<text x="235.0" y="36.2" font-size="16" text-anchor="middle" dominant-baseline="central" fill="#257de0" xml:space="preserve" font-weight="700">continuous</text>
+<text x="235.0" y="53.8" font-size="16" text-anchor="middle" dominant-baseline="central" fill="#257de0" xml:space="preserve" font-weight="700">integration</text>
+<rect x="350.0" y="20.0" width="700.0" height="50.0" rx="6" fill="#fde8dd" stroke="#f47230" stroke-width="1.5"/>
+<text x="700.0" y="45.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#b4541f" xml:space="preserve" font-weight="700">continuous delivery / deployment</text>
+</g>
+</svg>

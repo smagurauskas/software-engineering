@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 450" width="1000" height="450" role="img" aria-labelledby="t d">
+<title id="t">Each instruction creates a layer</title>
+<desc id="d">Read from the bottom up: each Dockerfile instruction that changes files creates a layer on top of the previous one. The image is the stack of these layers.</desc>
+<defs><marker id="a5c5c5c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5c5c5c"/></marker><marker id="a8a8a8a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a8a8a"/></marker></defs>
+<rect width="1000" height="450" fill="#ffffff"/>
+<g font-family="'Source Sans Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+<text x="200.0" y="20.0" font-size="20" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="700">Dockerfile</text>
+<text x="720.0" y="20.0" font-size="20" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="700">image = stack of layers</text>
+<rect x="40.0" y="368.0" width="320.0" height="52.0" rx="8" fill="#f4f4f4" stroke="#bdbdbd" stroke-width="1.5"/>
+<text x="54.0" y="394.0" font-size="19" text-anchor="start" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-family="'Source Code Pro', Consolas, Menlo, monospace">FROM sdk:10.0</text>
+<rect x="520.0" y="368.0" width="400.0" height="52.0" rx="4" fill="#e3effc" stroke="#257de0" stroke-width="1.5"/>
+<text x="720.0" y="394.0" font-size="19" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">base image layers</text>
+<line x1="364.0" y1="394.0" x2="516.0" y2="394.0" stroke="#8a8a8a" stroke-width="2" stroke-linecap="round" marker-end="url(#a8a8a8a)"/>
+<rect x="40.0" y="306.0" width="320.0" height="52.0" rx="8" fill="#f4f4f4" stroke="#bdbdbd" stroke-width="1.5"/>
+<text x="54.0" y="332.0" font-size="19" text-anchor="start" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-family="'Source Code Pro', Consolas, Menlo, monospace">WORKDIR /src</text>
+<rect x="520.0" y="306.0" width="400.0" height="52.0" rx="4" fill="#e3effc" stroke="#257de0" stroke-width="1.5"/>
+<text x="720.0" y="332.0" font-size="19" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">empty /src folder</text>
+<line x1="364.0" y1="332.0" x2="516.0" y2="332.0" stroke="#8a8a8a" stroke-width="2" stroke-linecap="round" marker-end="url(#a8a8a8a)"/>
+<rect x="40.0" y="244.0" width="320.0" height="52.0" rx="8" fill="#f4f4f4" stroke="#bdbdbd" stroke-width="1.5"/>
+<text x="54.0" y="270.0" font-size="19" text-anchor="start" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-family="'Source Code Pro', Consolas, Menlo, monospace">COPY *.csproj</text>
+<rect x="520.0" y="244.0" width="400.0" height="52.0" rx="4" fill="#e3effc" stroke="#257de0" stroke-width="1.5"/>
+<text x="720.0" y="270.0" font-size="19" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">the project file</text>
+<line x1="364.0" y1="270.0" x2="516.0" y2="270.0" stroke="#8a8a8a" stroke-width="2" stroke-linecap="round" marker-end="url(#a8a8a8a)"/>
+<rect x="40.0" y="182.0" width="320.0" height="52.0" rx="8" fill="#f4f4f4" stroke="#bdbdbd" stroke-width="1.5"/>
+<text x="54.0" y="208.0" font-size="19" text-anchor="start" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-family="'Source Code Pro', Consolas, Menlo, monospace">RUN dotnet restore</text>
+<rect x="520.0" y="182.0" width="400.0" height="52.0" rx="4" fill="#e3effc" stroke="#257de0" stroke-width="1.5"/>
+<text x="720.0" y="208.0" font-size="19" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">NuGet packages</text>
+<line x1="364.0" y1="208.0" x2="516.0" y2="208.0" stroke="#8a8a8a" stroke-width="2" stroke-linecap="round" marker-end="url(#a8a8a8a)"/>
+<rect x="40.0" y="120.0" width="320.0" height="52.0" rx="8" fill="#f4f4f4" stroke="#bdbdbd" stroke-width="1.5"/>
+<text x="54.0" y="146.0" font-size="19" text-anchor="start" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-family="'Source Code Pro', Consolas, Menlo, monospace">COPY WordGame.Api/</text>
+<rect x="520.0" y="120.0" width="400.0" height="52.0" rx="4" fill="#e3effc" stroke="#257de0" stroke-width="1.5"/>
+<text x="720.0" y="146.0" font-size="19" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">the source code</text>
+<line x1="364.0" y1="146.0" x2="516.0" y2="146.0" stroke="#8a8a8a" stroke-width="2" stroke-linecap="round" marker-end="url(#a8a8a8a)"/>
+<rect x="40.0" y="58.0" width="320.0" height="52.0" rx="8" fill="#f4f4f4" stroke="#bdbdbd" stroke-width="1.5"/>
+<text x="54.0" y="84.0" font-size="19" text-anchor="start" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-family="'Source Code Pro', Consolas, Menlo, monospace">RUN dotnet publish</text>
+<rect x="520.0" y="58.0" width="400.0" height="52.0" rx="4" fill="#e3effc" stroke="#257de0" stroke-width="1.5"/>
+<text x="720.0" y="84.0" font-size="19" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">the published app</text>
+<line x1="364.0" y1="84.0" x2="516.0" y2="84.0" stroke="#8a8a8a" stroke-width="2" stroke-linecap="round" marker-end="url(#a8a8a8a)"/>
+<line x1="960.0" y1="420.0" x2="960.0" y2="50.0" stroke="#5c5c5c" stroke-width="1.5" stroke-linecap="round" marker-end="url(#a5c5c5c)"/>
+<text x="985.0" y="240.0" font-size="16" text-anchor="middle" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve" transform="rotate(-90 985.0 240.0)">built in this order</text>
+</g>
+</svg>

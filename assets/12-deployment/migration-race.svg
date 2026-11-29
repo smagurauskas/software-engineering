@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 340" width="1100" height="340" role="img" aria-labelledby="t d">
+<title id="t">Migrating on startup vs a separate step</title>
+<desc id="d">Left: three instances starting at once all try to migrate the same database at the same time. Right: a migration bundle runs once in the deployment, then the instances start against the already migrated database.</desc>
+<defs><marker id="a008a17" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#008a17"/></marker><marker id="ad62f30" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d62f30"/></marker></defs>
+<rect width="1100" height="340" fill="#ffffff"/>
+<g font-family="'Source Sans Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+<text x="260.0" y="22.0" font-size="21" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="700">migrate on startup</text>
+<text x="820.0" y="22.0" font-size="21" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="700">separate migration step</text>
+<rect x="180.0" y="250.0" width="160.0" height="70.0" rx="8" fill="#fde8dd" stroke="#f47230" stroke-width="1.5"/>
+<text x="260.0" y="285.0" font-size="19" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">database</text>
+<rect x="20.0" y="60.0" width="150.0" height="60.0" rx="8" fill="#e3effc" stroke="#257de0" stroke-width="1.5"/>
+<text x="95.0" y="90.0" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">instance 1</text>
+<line x1="95.0" y1="124.0" x2="200.0" y2="246.0" stroke="#d62f30" stroke-width="2" stroke-linecap="round" marker-end="url(#ad62f30)"/>
+<rect x="190.0" y="60.0" width="150.0" height="60.0" rx="8" fill="#e3effc" stroke="#257de0" stroke-width="1.5"/>
+<text x="265.0" y="90.0" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">instance 2</text>
+<line x1="265.0" y1="124.0" x2="260.0" y2="246.0" stroke="#d62f30" stroke-width="2" stroke-linecap="round" marker-end="url(#ad62f30)"/>
+<rect x="360.0" y="60.0" width="150.0" height="60.0" rx="8" fill="#e3effc" stroke="#257de0" stroke-width="1.5"/>
+<text x="435.0" y="90.0" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">instance 3</text>
+<line x1="435.0" y1="124.0" x2="320.0" y2="246.0" stroke="#d62f30" stroke-width="2" stroke-linecap="round" marker-end="url(#ad62f30)"/>
+<circle cx="370.0" cy="285.0" r="14" fill="#d62f30" stroke="#ffffff" stroke-width="2"/>
+<path d="M364.4,279.4 L375.6,290.6 M375.6,279.4 L364.4,290.6" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="392.0" y="285.0" font-size="17" text-anchor="start" dominant-baseline="central" fill="#d62f30" xml:space="preserve" font-weight="600">all migrate at once</text>
+<line x1="550.0" y1="40.0" x2="550.0" y2="320.0" stroke="#d9d9d9" stroke-width="1.5" stroke-linecap="round"/>
+<rect x="600.0" y="60.0" width="230.0" height="60.0" rx="8" fill="#fdf3d8" stroke="#d2a106" stroke-width="1.5"/>
+<text x="715.0" y="79.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">1. migration bundle</text>
+<text x="715.0" y="101.1" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">(runs once)</text>
+<rect x="740.0" y="250.0" width="160.0" height="70.0" rx="8" fill="#fde8dd" stroke="#f47230" stroke-width="1.5"/>
+<text x="820.0" y="285.0" font-size="19" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">database</text>
+<line x1="715.0" y1="124.0" x2="790.0" y2="246.0" stroke="#008a17" stroke-width="2" stroke-linecap="round" marker-end="url(#a008a17)"/>
+<rect x="880.0" y="60.0" width="200.0" height="60.0" rx="8" fill="#e3effc" stroke="#257de0" stroke-width="1.5"/>
+<text x="980.0" y="90.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">2. instances start</text>
+<line x1="980.0" y1="124.0" x2="880.0" y2="246.0" stroke="#008a17" stroke-width="2" stroke-linecap="round" marker-end="url(#a008a17)"/>
+<circle cx="980.0" cy="200.0" r="14" fill="#008a17" stroke="#ffffff" stroke-width="2"/>
+<path d="M973.7,200.0 L978.6,205.6 L987.0,194.4" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</svg>

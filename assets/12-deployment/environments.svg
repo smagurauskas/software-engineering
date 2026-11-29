@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="900" height="400" role="img" aria-labelledby="t d">
+<title id="t">Development vs Production environment</title>
+<desc id="d">The same build behaves differently by ASPNETCORE_ENVIRONMENT. Development (set by launchSettings.json for dotnet run) reads appsettings.json, appsettings.Development.json and user secrets and shows detailed error pages. Production, the default when nothing is set, reads only appsettings.json and shows no details.</desc>
+<defs></defs>
+<rect width="900" height="400" fill="#ffffff"/>
+<g font-family="'Source Sans Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+<rect x="445.0" y="10.0" width="190.0" height="50.0" rx="8" fill="#e3effc" stroke="#257de0" stroke-width="1.5"/>
+<text x="540.0" y="35.0" font-size="22" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="700">Development</text>
+<text x="540.0" y="81.6" font-size="16" text-anchor="middle" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">dotnet run, via</text>
+<text x="540.0" y="102.4" font-size="16" text-anchor="middle" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">launchSettings.json</text>
+<rect x="655.0" y="10.0" width="190.0" height="50.0" rx="8" fill="#fde8dd" stroke="#f47230" stroke-width="1.5"/>
+<text x="750.0" y="35.0" font-size="22" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="700">Production</text>
+<text x="750.0" y="81.6" font-size="16" text-anchor="middle" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">the default when</text>
+<text x="750.0" y="102.4" font-size="16" text-anchor="middle" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">nothing is set</text>
+<line x1="30.0" y1="140.0" x2="860.0" y2="140.0" stroke="#d9d9d9" stroke-width="1" stroke-linecap="round"/>
+<text x="40.0" y="171.0" font-size="21" text-anchor="start" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">appsettings.json</text>
+<circle cx="540.0" cy="171.0" r="15" fill="#008a17" stroke="#ffffff" stroke-width="2"/>
+<path d="M533.2,171.0 L538.5,177.0 L547.5,165.0" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="750.0" cy="171.0" r="15" fill="#008a17" stroke="#ffffff" stroke-width="2"/>
+<path d="M743.2,171.0 L748.5,177.0 L757.5,165.0" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="30.0" y1="202.0" x2="860.0" y2="202.0" stroke="#d9d9d9" stroke-width="1" stroke-linecap="round"/>
+<text x="40.0" y="233.0" font-size="21" text-anchor="start" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">appsettings.Development.json</text>
+<circle cx="540.0" cy="233.0" r="15" fill="#008a17" stroke="#ffffff" stroke-width="2"/>
+<path d="M533.2,233.0 L538.5,239.0 L547.5,227.0" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="750.0" cy="233.0" r="15" fill="#d62f30" stroke="#ffffff" stroke-width="2"/>
+<path d="M744.0,227.0 L756.0,239.0 M756.0,227.0 L744.0,239.0" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="30.0" y1="264.0" x2="860.0" y2="264.0" stroke="#d9d9d9" stroke-width="1" stroke-linecap="round"/>
+<text x="40.0" y="295.0" font-size="21" text-anchor="start" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">user secrets</text>
+<circle cx="540.0" cy="295.0" r="15" fill="#008a17" stroke="#ffffff" stroke-width="2"/>
+<path d="M533.2,295.0 L538.5,301.0 L547.5,289.0" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="750.0" cy="295.0" r="15" fill="#d62f30" stroke="#ffffff" stroke-width="2"/>
+<path d="M744.0,289.0 L756.0,301.0 M756.0,289.0 L744.0,301.0" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="30.0" y1="326.0" x2="860.0" y2="326.0" stroke="#d9d9d9" stroke-width="1" stroke-linecap="round"/>
+<text x="40.0" y="357.0" font-size="21" text-anchor="start" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">detailed error pages</text>
+<circle cx="540.0" cy="357.0" r="15" fill="#008a17" stroke="#ffffff" stroke-width="2"/>
+<path d="M533.2,357.0 L538.5,363.0 L547.5,351.0" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="750.0" cy="357.0" r="15" fill="#d62f30" stroke="#ffffff" stroke-width="2"/>
+<path d="M744.0,351.0 L756.0,363.0 M756.0,351.0 L744.0,363.0" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="30.0" y1="388.0" x2="860.0" y2="388.0" stroke="#d9d9d9" stroke-width="1" stroke-linecap="round"/>
+</g>
+</svg>

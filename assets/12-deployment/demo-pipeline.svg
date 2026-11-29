@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 260" width="1100" height="260" role="img" aria-labelledby="t d">
+<title id="t">The demo&#x27;s pipeline: one job, two CPU architectures</title>
+<desc id="d">The matrix runs the same steps in parallel on an amd64 and an arm64 runner: test with coverage, coverage summary, smoke test of the image, and a build for the other architecture.</desc>
+<defs><marker id="a8a8a8a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a8a8a"/></marker></defs>
+<rect width="1100" height="260" fill="#ffffff"/>
+<g font-family="'Source Sans Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+<rect x="10.0" y="30.0" width="260.0" height="76.0" rx="8" fill="#e3effc" stroke="#257de0" stroke-width="1.5"/>
+<text x="140.0" y="57.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="600">ubuntu-latest</text>
+<text x="140.0" y="79.1" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="600">amd64</text>
+<rect x="320.0" y="34.0" width="160.0" height="68.0" rx="8" fill="#ffffff" stroke="#257de0" stroke-width="1.5"/>
+<text x="400.0" y="57.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">test +</text>
+<text x="400.0" y="79.1" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">coverage</text>
+<line x1="274.0" y1="68.0" x2="316.0" y2="68.0" stroke="#8a8a8a" stroke-width="2" stroke-linecap="round" marker-end="url(#a8a8a8a)"/>
+<rect x="515.0" y="34.0" width="160.0" height="68.0" rx="8" fill="#ffffff" stroke="#257de0" stroke-width="1.5"/>
+<text x="595.0" y="57.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">coverage</text>
+<text x="595.0" y="79.1" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">summary</text>
+<line x1="482.0" y1="68.0" x2="511.0" y2="68.0" stroke="#8a8a8a" stroke-width="2" stroke-linecap="round" marker-end="url(#a8a8a8a)"/>
+<rect x="710.0" y="34.0" width="160.0" height="68.0" rx="8" fill="#ffffff" stroke="#257de0" stroke-width="1.5"/>
+<text x="790.0" y="57.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">smoke test</text>
+<text x="790.0" y="79.1" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">the image</text>
+<line x1="677.0" y1="68.0" x2="706.0" y2="68.0" stroke="#8a8a8a" stroke-width="2" stroke-linecap="round" marker-end="url(#a8a8a8a)"/>
+<rect x="905.0" y="34.0" width="160.0" height="68.0" rx="8" fill="#ffffff" stroke="#257de0" stroke-width="1.5"/>
+<text x="985.0" y="57.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">build for the</text>
+<text x="985.0" y="79.1" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">other arch</text>
+<line x1="872.0" y1="68.0" x2="901.0" y2="68.0" stroke="#8a8a8a" stroke-width="2" stroke-linecap="round" marker-end="url(#a8a8a8a)"/>
+<rect x="10.0" y="145.0" width="260.0" height="76.0" rx="8" fill="#fde8dd" stroke="#f47230" stroke-width="1.5"/>
+<text x="140.0" y="171.9" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="600">ubuntu-24.04-arm</text>
+<text x="140.0" y="194.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="600">arm64</text>
+<rect x="320.0" y="149.0" width="160.0" height="68.0" rx="8" fill="#ffffff" stroke="#f47230" stroke-width="1.5"/>
+<text x="400.0" y="171.9" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">test +</text>
+<text x="400.0" y="194.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">coverage</text>
+<line x1="274.0" y1="183.0" x2="316.0" y2="183.0" stroke="#8a8a8a" stroke-width="2" stroke-linecap="round" marker-end="url(#a8a8a8a)"/>
+<rect x="515.0" y="149.0" width="160.0" height="68.0" rx="8" fill="#ffffff" stroke="#f47230" stroke-width="1.5"/>
+<text x="595.0" y="171.9" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">coverage</text>
+<text x="595.0" y="194.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">summary</text>
+<line x1="482.0" y1="183.0" x2="511.0" y2="183.0" stroke="#8a8a8a" stroke-width="2" stroke-linecap="round" marker-end="url(#a8a8a8a)"/>
+<rect x="710.0" y="149.0" width="160.0" height="68.0" rx="8" fill="#ffffff" stroke="#f47230" stroke-width="1.5"/>
+<text x="790.0" y="171.9" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">smoke test</text>
+<text x="790.0" y="194.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">the image</text>
+<line x1="677.0" y1="183.0" x2="706.0" y2="183.0" stroke="#8a8a8a" stroke-width="2" stroke-linecap="round" marker-end="url(#a8a8a8a)"/>
+<rect x="905.0" y="149.0" width="160.0" height="68.0" rx="8" fill="#ffffff" stroke="#f47230" stroke-width="1.5"/>
+<text x="985.0" y="171.9" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">build for the</text>
+<text x="985.0" y="194.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">other arch</text>
+<line x1="872.0" y1="183.0" x2="901.0" y2="183.0" stroke="#8a8a8a" stroke-width="2" stroke-linecap="round" marker-end="url(#a8a8a8a)"/>
+</g>
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 330" width="1100" height="330" role="img" aria-labelledby="t d">
+<title id="t">Starting the API before the database is ready</title>
+<desc id="d">The database container starts at once but accepts connections only a few seconds later. Without a health condition the API starts immediately, its migration cannot connect and it exits. With depends_on condition service_healthy the API starts only after the database is healthy.</desc>
+<defs><marker id="a5c5c5c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5c5c5c"/></marker></defs>
+<rect width="1100" height="330" fill="#ffffff"/>
+<g font-family="'Source Sans Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+<text x="20.0" y="70.0" font-size="19" text-anchor="start" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="700">db</text>
+<rect x="300.0" y="40.0" width="340.0" height="60.0" rx="4" fill="#f4f4f4" stroke="#bdbdbd" stroke-width="1.5"/>
+<text x="470.0" y="70.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">starting…</text>
+<rect x="640.0" y="40.0" width="440.0" height="60.0" rx="4" fill="#fde8dd" stroke="#f47230" stroke-width="1.5"/>
+<text x="860.0" y="70.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">accepts connections (healthy)</text>
+<text x="20.0" y="160.0" font-size="19" text-anchor="start" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="700">api, no condition</text>
+<rect x="320.0" y="130.0" width="240.0" height="60.0" rx="4" fill="#e3effc" stroke="#257de0" stroke-width="1.5"/>
+<text x="440.0" y="160.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">start → migrate</text>
+<circle cx="590.0" cy="160.0" r="14" fill="#d62f30" stroke="#ffffff" stroke-width="2"/>
+<path d="M584.4,154.4 L595.6,165.6 M595.6,154.4 L584.4,165.6" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="615.0" y="160.0" font-size="17" text-anchor="start" dominant-baseline="central" fill="#d62f30" xml:space="preserve">connection refused, exits</text>
+<text x="20.0" y="250.0" font-size="19" text-anchor="start" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="700">api, service_healthy</text>
+<rect x="650.0" y="220.0" width="430.0" height="60.0" rx="4" fill="#e3effc" stroke="#257de0" stroke-width="1.5"/>
+<text x="865.0" y="250.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">start → migrate → ready</text>
+<circle cx="1060.0" cy="214.0" r="12" fill="#008a17" stroke="#ffffff" stroke-width="2"/>
+<path d="M1054.6,214.0 L1058.8,218.8 L1066.0,209.2" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="640.0" y1="30.0" x2="640.0" y2="300.0" stroke="#5c5c5c" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="5 4"/>
+<line x1="300.0" y1="310.0" x2="1090.0" y2="310.0" stroke="#5c5c5c" stroke-width="1.5" stroke-linecap="round" marker-end="url(#a5c5c5c)"/>
+<text x="1080.0" y="294.0" font-size="16" text-anchor="end" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">time</text>
+</g>
+</svg>

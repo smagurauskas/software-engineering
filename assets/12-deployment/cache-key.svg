@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 380" width="1100" height="380" role="img" aria-labelledby="t d">
+<title id="t">How the builder decides to reuse a layer</title>
+<desc id="d">The cache key of an instruction is made of the parent layer, the instruction&#x27;s text with its ARG values, and for COPY and ADD a checksum of the copied files. If a layer with the same key was built before, it is reused; if not, the instruction runs, and every layer after it is rebuilt too.</desc>
+<defs><marker id="a008a17" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#008a17"/></marker><marker id="a8a8a8a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a8a8a"/></marker><marker id="ad62f30" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d62f30"/></marker></defs>
+<rect width="1100" height="380" fill="#ffffff"/>
+<g font-family="'Source Sans Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+<rect x="10.0" y="40.0" width="330.0" height="70.0" rx="8" fill="#f4f4f4" stroke="#bdbdbd" stroke-width="1.5"/>
+<text x="175.0" y="75.0" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">parent layer (everything before)</text>
+<path d="M344,75 C390,75 380,190 426,190" fill="none" stroke="#8a8a8a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#a8a8a8a)"/>
+<rect x="10.0" y="140.0" width="330.0" height="70.0" rx="8" fill="#f4f4f4" stroke="#bdbdbd" stroke-width="1.5"/>
+<text x="175.0" y="175.0" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">instruction text + ARG values</text>
+<path d="M344,175 C390,175 380,190 426,190" fill="none" stroke="#8a8a8a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#a8a8a8a)"/>
+<rect x="10.0" y="240.0" width="330.0" height="70.0" rx="8" fill="#f4f4f4" stroke="#bdbdbd" stroke-width="1.5"/>
+<text x="175.0" y="275.0" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">COPY/ADD: checksum of the files</text>
+<path d="M344,275 C390,275 380,190 426,190" fill="none" stroke="#8a8a8a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#a8a8a8a)"/>
+<text x="370.0" y="168.0" font-size="26" text-anchor="middle" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">+</text>
+<rect x="430.0" y="155.0" width="150.0" height="70.0" rx="8" fill="#fdf3d8" stroke="#d2a106" stroke-width="1.5"/>
+<text x="505.0" y="190.0" font-size="21" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="700">cache key</text>
+<polygon points="700,128 780,190 700,252 620,190" fill="#ffffff" stroke="#5c5c5c" stroke-width="1.5"/>
+<text x="700.0" y="177.7" font-size="19" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="600">built</text>
+<text x="700.0" y="202.3" font-size="19" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="600">before?</text>
+<line x1="584.0" y1="190.0" x2="616.0" y2="190.0" stroke="#8a8a8a" stroke-width="2" stroke-linecap="round" marker-end="url(#a8a8a8a)"/>
+<rect x="850.0" y="40.0" width="240.0" height="80.0" rx="8" fill="#e2f3e5" stroke="#008a17" stroke-width="1.5"/>
+<text x="970.0" y="68.3" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">reuse it: CACHED</text>
+<text x="970.0" y="91.7" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">(the step is not run)</text>
+<path d="M700,126 L700,80 L846,80" fill="none" stroke="#008a17" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#a008a17)"/>
+<text x="690.0" y="100.0" font-size="17" text-anchor="end" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">yes</text>
+<rect x="850.0" y="255.0" width="240.0" height="100.0" rx="8" fill="#fbe3e3" stroke="#d62f30" stroke-width="1.5"/>
+<text x="970.0" y="281.6" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">run it — and every</text>
+<text x="970.0" y="305.0" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">layer after it is</text>
+<text x="970.0" y="328.4" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">rebuilt too</text>
+<path d="M700,254 L700,305 L846,305" fill="none" stroke="#d62f30" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ad62f30)"/>
+<text x="690.0" y="285.0" font-size="17" text-anchor="end" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">no</text>
+</g>
+</svg>

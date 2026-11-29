@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1150 300" width="1150" height="300" role="img" aria-labelledby="t d">
+<title id="t">Dockerfile, image, registry, container</title>
+<desc id="d">A Dockerfile is built into an image, the image is pushed to a registry, and servers pull it from there. Every running copy of the image is a container: one image, many containers.</desc>
+<defs><marker id="a8a8a8a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a8a8a"/></marker></defs>
+<rect width="1150" height="300" fill="#ffffff"/>
+<g font-family="'Source Sans Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+<rect x="10.0" y="110.0" width="150.0" height="80.0" rx="8" fill="#f4f4f4" stroke="#bdbdbd" stroke-width="1.5"/>
+<text x="85.0" y="150.0" font-size="21" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-family="'Source Code Pro', Consolas, Menlo, monospace">Dockerfile</text>
+<rect x="240.0" y="100.0" width="230.0" height="100.0" rx="8" fill="#e3effc" stroke="#257de0" stroke-width="1.5"/>
+<text x="355.0" y="138.3" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">image</text>
+<text x="355.0" y="161.7" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">wordgame-api:3f9c2e1</text>
+<rect x="540.0" y="100.0" width="190.0" height="100.0" rx="8" fill="#f4f4f4" stroke="#bdbdbd" stroke-width="1.5"/>
+<text x="635.0" y="138.3" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">registry</text>
+<text x="635.0" y="161.7" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">ghcr.io, Docker Hub</text>
+<line x1="164.0" y1="150.0" x2="236.0" y2="150.0" stroke="#8a8a8a" stroke-width="2" stroke-linecap="round" marker-end="url(#a8a8a8a)"/>
+<text x="200.0" y="136.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">build</text>
+<line x1="474.0" y1="150.0" x2="536.0" y2="150.0" stroke="#8a8a8a" stroke-width="2" stroke-linecap="round" marker-end="url(#a8a8a8a)"/>
+<text x="505.0" y="136.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">push</text>
+<rect x="800.0" y="20.0" width="340.0" height="260.0" rx="8" fill="#ffffff" stroke="#5c5c5c" stroke-width="1.5"/>
+<text x="970.0" y="46.0" font-size="20" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="700">server</text>
+<rect x="830.0" y="72.0" width="280.0" height="54.0" rx="8" fill="#fde8dd" stroke="#f47230" stroke-width="1.5"/>
+<text x="970.0" y="99.0" font-size="19" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">container 1</text>
+<rect x="830.0" y="138.0" width="280.0" height="54.0" rx="8" fill="#fde8dd" stroke="#f47230" stroke-width="1.5"/>
+<text x="970.0" y="165.0" font-size="19" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">container 2</text>
+<rect x="830.0" y="204.0" width="280.0" height="54.0" rx="8" fill="#fde8dd" stroke="#f47230" stroke-width="1.5"/>
+<text x="970.0" y="231.0" font-size="19" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">container 3</text>
+<line x1="734.0" y1="150.0" x2="796.0" y2="150.0" stroke="#8a8a8a" stroke-width="2" stroke-linecap="round" marker-end="url(#a8a8a8a)"/>
+<text x="765.0" y="136.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">pull</text>
+<text x="970.0" y="288.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve" font-style="italic">one image → many containers</text>
+</g>
+</svg>

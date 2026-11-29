@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 460" width="1000" height="460" role="img" aria-labelledby="t d">
+<title id="t">Configuration sources: the later one wins</title>
+<desc id="d">Five sources stacked from lowest to highest priority: appsettings.json, appsettings.Development.json, user secrets, environment variables, command-line arguments. The key Game:WordsPerGame is 5 in appsettings.json, 3 in appsettings.Development.json and 8 in an environment variable; the highest source that sets it wins, so the value is 8.</desc>
+<defs><marker id="a257de0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#257de0"/></marker><marker id="a5c5c5c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5c5c5c"/></marker></defs>
+<rect width="1000" height="460" fill="#ffffff"/>
+<g font-family="'Source Sans Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+<line x1="70.0" y1="430.0" x2="70.0" y2="40.0" stroke="#5c5c5c" stroke-width="1.5" stroke-linecap="round" marker-end="url(#a5c5c5c)"/>
+<text x="48.0" y="235.0" font-size="19" text-anchor="middle" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve" transform="rotate(-90 48.0 235.0)">priority</text>
+<rect x="120.0" y="368.0" width="470.0" height="62.0" rx="8" fill="#e3effc" stroke="#257de0" stroke-width="1.5"/>
+<text x="138.0" y="389.0" font-size="21" text-anchor="start" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="600">appsettings.json</text>
+<text x="138.0" y="415.0" font-size="16" text-anchor="start" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">always</text>
+<rect x="620.0" y="378.0" width="70.0" height="42.0" rx="8" fill="#ffffff" stroke="#257de0" stroke-width="1.5"/>
+<text x="655.0" y="399.0" font-size="22" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="700" font-family="'Source Code Pro', Consolas, Menlo, monospace">5</text>
+<rect x="120.0" y="296.0" width="470.0" height="62.0" rx="8" fill="#e3effc" stroke="#257de0" stroke-width="1.5"/>
+<text x="138.0" y="317.0" font-size="21" text-anchor="start" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="600">appsettings.Development.json</text>
+<text x="138.0" y="343.0" font-size="16" text-anchor="start" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">per environment</text>
+<rect x="620.0" y="306.0" width="70.0" height="42.0" rx="8" fill="#ffffff" stroke="#257de0" stroke-width="1.5"/>
+<text x="655.0" y="327.0" font-size="22" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="700" font-family="'Source Code Pro', Consolas, Menlo, monospace">3</text>
+<rect x="120.0" y="224.0" width="470.0" height="62.0" rx="8" fill="#ffffff" stroke="#bdbdbd" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="138.0" y="245.0" font-size="21" text-anchor="start" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="600">user secrets</text>
+<text x="138.0" y="271.0" font-size="16" text-anchor="start" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">Development only</text>
+<text x="655.0" y="255.0" font-size="22" text-anchor="middle" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">—</text>
+<rect x="120.0" y="152.0" width="470.0" height="62.0" rx="8" fill="#e3effc" stroke="#257de0" stroke-width="1.5"/>
+<text x="138.0" y="173.0" font-size="21" text-anchor="start" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="600">environment variables</text>
+<text x="138.0" y="199.0" font-size="16" text-anchor="start" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">set by the deployment</text>
+<rect x="620.0" y="162.0" width="70.0" height="42.0" rx="8" fill="#ffffff" stroke="#257de0" stroke-width="1.5"/>
+<text x="655.0" y="183.0" font-size="22" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="700" font-family="'Source Code Pro', Consolas, Menlo, monospace">8</text>
+<rect x="120.0" y="80.0" width="470.0" height="62.0" rx="8" fill="#ffffff" stroke="#bdbdbd" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="138.0" y="101.0" font-size="21" text-anchor="start" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="600">command-line arguments</text>
+<text x="138.0" y="127.0" font-size="16" text-anchor="start" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">one-off overrides</text>
+<text x="655.0" y="111.0" font-size="22" text-anchor="middle" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">—</text>
+<text x="655.0" y="60.0" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve" font-family="'Source Code Pro', Consolas, Menlo, monospace">Game:WordsPerGame</text>
+<line x1="694.0" y1="183.0" x2="760.0" y2="183.0" stroke="#257de0" stroke-width="2.5" stroke-linecap="round" marker-end="url(#a257de0)"/>
+<rect x="770.0" y="143.0" width="210.0" height="80.0" rx="8" fill="#257de0" stroke="#257de0" stroke-width="1.5"/>
+<text x="875.0" y="168.7" font-size="22" text-anchor="middle" dominant-baseline="central" fill="#ffffff" xml:space="preserve" font-weight="700">value used:</text>
+<text x="875.0" y="197.3" font-size="22" text-anchor="middle" dominant-baseline="central" fill="#ffffff" xml:space="preserve" font-weight="700">8</text>
+<text x="875.0" y="256.9" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">the highest source</text>
+<text x="875.0" y="279.1" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">that sets the key wins</text>
+</g>
+</svg>

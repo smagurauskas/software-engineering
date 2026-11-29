@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 390" width="1100" height="390" role="img" aria-labelledby="t d">
+<title id="t">Short-lived branches vs a long-lived branch</title>
+<desc id="d">Trunk-based: many small branches leave main and merge back within hours to a day. A long-lived feature branch drifts away from main for weeks while others keep merging, and merging it back becomes a project of its own with many conflicts.</desc>
+<defs></defs>
+<rect width="1100" height="390" fill="#ffffff"/>
+<g font-family="'Source Sans Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+<text x="20.0" y="24.0" font-size="20" text-anchor="start" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="700">trunk-based: small branches, merged within hours</text>
+<line x1="20.0" y1="120.0" x2="1080.0" y2="120.0" stroke="#1f1f1f" stroke-width="4" stroke-linecap="round"/>
+<text x="1080.0" y="144.0" font-size="17" text-anchor="end" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve" font-family="'Source Code Pro', Consolas, Menlo, monospace">main</text>
+<path d="M60,120 C75,70 130,70 145,120" fill="none" stroke="#257de0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="145.0" cy="120.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<path d="M185,120 C200,70 255,70 270,120" fill="none" stroke="#257de0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="270.0" cy="120.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<path d="M310,120 C325,70 380,70 395,120" fill="none" stroke="#257de0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="395.0" cy="120.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<path d="M435,120 C450,70 505,70 520,120" fill="none" stroke="#257de0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="520.0" cy="120.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<path d="M560,120 C575,70 630,70 645,120" fill="none" stroke="#257de0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="645.0" cy="120.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<path d="M685,120 C700,70 755,70 770,120" fill="none" stroke="#257de0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="770.0" cy="120.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<path d="M810,120 C825,70 880,70 895,120" fill="none" stroke="#257de0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="895.0" cy="120.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<path d="M935,120 C950,70 1005,70 1020,120" fill="none" stroke="#257de0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1020.0" cy="120.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="20.0" y="214.0" font-size="20" text-anchor="start" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="700">long-lived branch: weeks of drift, then one painful merge</text>
+<line x1="20.0" y1="270.0" x2="1080.0" y2="270.0" stroke="#1f1f1f" stroke-width="4" stroke-linecap="round"/>
+<text x="1080.0" y="294.0" font-size="17" text-anchor="end" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve" font-family="'Source Code Pro', Consolas, Menlo, monospace">main</text>
+<circle cx="140.0" cy="270.0" r="6" fill="#5c5c5c" stroke="#ffffff" stroke-width="2"/>
+<circle cx="235.0" cy="270.0" r="6" fill="#5c5c5c" stroke="#ffffff" stroke-width="2"/>
+<circle cx="330.0" cy="270.0" r="6" fill="#5c5c5c" stroke="#ffffff" stroke-width="2"/>
+<circle cx="425.0" cy="270.0" r="6" fill="#5c5c5c" stroke="#ffffff" stroke-width="2"/>
+<circle cx="520.0" cy="270.0" r="6" fill="#5c5c5c" stroke="#ffffff" stroke-width="2"/>
+<circle cx="615.0" cy="270.0" r="6" fill="#5c5c5c" stroke="#ffffff" stroke-width="2"/>
+<circle cx="710.0" cy="270.0" r="6" fill="#5c5c5c" stroke="#ffffff" stroke-width="2"/>
+<circle cx="805.0" cy="270.0" r="6" fill="#5c5c5c" stroke="#ffffff" stroke-width="2"/>
+<circle cx="900.0" cy="270.0" r="6" fill="#5c5c5c" stroke="#ffffff" stroke-width="2"/>
+<path d="M80,270 C120,340 200,350 300,350 L800,350 C900,350 940,310 960,274" fill="none" stroke="#f47230" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="540.0" y="370.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#f47230" xml:space="preserve">feature branch</text>
+<circle cx="990.0" cy="322.0" r="14" fill="#d62f30" stroke="#ffffff" stroke-width="2"/>
+<path d="M984.4,316.4 L995.6,327.6 M995.6,316.4 L984.4,327.6" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1012.0" y="322.0" font-size="17" text-anchor="start" dominant-baseline="central" fill="#d62f30" xml:space="preserve">conflicts</text>
+</g>
+</svg>

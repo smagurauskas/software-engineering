@@ -1,0 +1,632 @@
+---
+title: "Deployment"
+subtitle: "Configure, deploy and make sure it starts up"
+verify: none # the demo lives in 12-deployment/ and is tested, built and started by CI
+---
+
+Code that works on a developer's machine is not yet a running service. Between the two, it is **configured**, **packaged**, **delivered** and **checked to start up**:
+
+![](assets/12-deployment/overview.svg){.diagram fig-alt="Code is built and tested into a container image, pushed to a registry and deployed. Configuration and secrets are given to the running container. Health checks decide whether it receives traffic; if not, the previous version stays." fig-align="center"}
+
+# Configuration
+
+Configuration allows the behavior of a program to be changed without changing its code or its binaries.
+
+The users of configuration are other engineers: the ones who deploy and operate the program, including the authors themselves.
+
+## Designing configuration
+
+Questions to consider when designing configuration:
+
+- What should be configurable?
+- How granular should the configuration be?
+- Can the application work with default values?
+- Is the configuration self-contained?
+
+***
+
+In a perfect world programs would not need any configuration, because they would figure out how to configure themselves.
+
+Every configurable value costs effort to implement, document, validate and test. So the decision comes down to:
+
+> Is the time spent on making it configurable, and the added complexity, worth the benefit?
+
+![](assets/12-deployment/worth-configuring.svg){.diagram fig-alt="Conceptual chart. X: how often a value differs between deployments or changes; Y: what it costs to make it configurable. Values that change often and are cheap to support (connection strings, credentials, endpoints, timeouts) are worth configuring; values that never change (colors, sizes) are kept in code." fig-align="center"}
+
+### What to configure
+
+What should be configurable is what changes **between deployments** or naturally **over time**:
+
+![](assets/12-deployment/what-to-configure.svg){.diagram fig-alt="Two questions decide it: does the value differ between deployments, and does it change over time? If either is yes, it is configured: credentials, connection strings, endpoints, timeouts, limits, the provider used. If both are no - colors, sizes - it stays in code." fig-align="center"}
+
+### Spectrum: customizable vs out-of-the-box
+
+- Very granular configuration (even the button sizes) overloads the user and multiplies the combinations that have to work.
+- Very coarse configuration reduces the opportunities to reuse the program, and code changes are requested more often.
+
+![](assets/12-deployment/sweet-spot.svg){.diagram fig-alt="Conceptual chart: as more becomes configurable, the time spent on code changes falls while the time spent finding, understanding and testing settings rises. Their total is U-shaped, lowest in the middle - the sweet spot." fig-align="center"}
+
+### Mandatory vs optional
+
+Sensible defaults should be used wherever possible, so a value has to be specified only when the default does not fit.
+
+This reduces the mental load of launching the application, and thus the friction of using it.
+
+The exceptions are values that have no sensible default, like credentials: a missing one should be reported clearly and immediately (see [Fail fast on invalid configuration](#fail-fast-on-invalid-configuration)).
+
+```csharp
+public class PaymentOptions
+{
+    // Mandatory: no deployment starts until someone picks a number,
+    // although 30 seconds would suit almost all of them
+    [Required] public int? TimeoutSeconds { get; set; }
+
+    // Better: a sensible default, still configurable where it does not fit
+    // public int TimeoutSeconds { get; set; } = 30;
+}
+```
+
+### Configuration should be hermetic
+
+Hermetic configuration gives the **same result wherever and whenever it is evaluated**:
+
+- Evaluating it does not call external systems: no network requests, no values fetched from other services, no current time.
+- It does not depend on the machine it is evaluated on: no files or variables that are read "if they happen to exist".
+- What legitimately differs between deployments (the environment, secrets) is passed in explicitly, as declared inputs.
+
+So a configuration change can be reviewed, tested and rolled back like code: the same input always produces the same configuration.
+
+### Why environment variables
+
+Environment variables are the most common way to configure a deployed application:
+
+- Every OS, language and framework can read them: no file format and no library needed.
+- Whatever starts the process sets them: a shell, `docker run -e`, compose, Kubernetes, a CI runner, a cloud platform's settings page.
+- The same image is configured differently in every deployment, without being rebuilt.
+- They are not files in the repository, so they are not committed by accident.
+- Each process has its own: two instances on one machine can be configured differently.
+
+***
+
+Nested settings (`Database:ConnectionString` in ASP.NET) are flattened into one name. The `:` separator is not allowed in environment variable names on every OS, so two underscores (`__`) are used instead:
+
+![](assets/12-deployment/env-var-names.svg){.diagram fig-alt="The nested JSON value Database.ConnectionString becomes the configuration key Database:ConnectionString, written as the environment variable Database__ConnectionString because not every OS allows ':' in variable names." fig-align="center"}
+
+***
+
+Beware of:
+
+- Environment variables are global to the process and inherited by its children: unrelated values can sneak in, and every child process can read the secrets in them.
+- They are easy to leak: crash reports, `docker inspect` and debug pages print them.
+
+## Configuration in ASP.NET
+
+`WebApplication.CreateBuilder` sets up configuration from several **sources** (providers). All of them are read into one key-value store. Nested keys are separated with `:`, e.g. `Game:WordsPerGame`.
+
+When the same key is set by several sources, **the source added later wins**:
+
+![](assets/12-deployment/config-sources.svg){.diagram fig-alt="Five sources stacked from lowest to highest priority: appsettings.json, appsettings.Development.json, user secrets, environment variables, command-line arguments. The key Game:WordsPerGame is 5 in appsettings.json, 3 in appsettings.Development.json and 8 in an environment variable; the highest source that sets it wins, so the value is 8." fig-align="center"}
+
+### Environments
+
+The environment is set with the `ASPNETCORE_ENVIRONMENT` environment variable (or `DOTNET_ENVIRONMENT`). It is `Production` when nothing is set - so a forgotten setting never accidentally turns on development behavior in production.
+
+![](assets/12-deployment/environments.svg){.diagram fig-alt="The same build behaves differently by ASPNETCORE_ENVIRONMENT. Development (set by launchSettings.json for dotnet run) reads appsettings.json, appsettings.Development.json and user secrets and shows detailed error pages. Production, the default when nothing is set, reads only appsettings.json and shows no details." fig-align="center"}
+
+***
+
+`launchSettings.json` sets it to `Development` for `dotnet run`, so it is set only on developer machines:
+
+```{.json include="12-deployment/WordGame.Api/Properties/launchSettings.json"}
+```
+
+***
+
+The value shapes which files are read and what the application does:
+
+```{.json include="12-deployment/WordGame.Api/appsettings.json"}
+```
+
+```{.json include="12-deployment/WordGame.Api/appsettings.Development.json"}
+```
+
+```csharp
+if (app.Environment.IsDevelopment())
+{
+    // e.g. detailed error pages, which must never be shown to real users
+}
+```
+
+### Files
+
+Files are the most common source of configuration; most frameworks support them out of the box.
+
+When to use:
+
+- Defaults that are shared with other engineers.
+- A different set of values (file) per environment.
+
+Beware of:
+
+- Local, work-in-progress values that get committed by accident.
+- Files are versioned together with the code, so **credentials must never be put into them**.
+
+### Command-line arguments
+
+The highest priority source, handy for a one-off override:
+
+```bash
+dotnet run --project WordGame.Api -- --Game:WordsPerGame=7
+```
+
+### User secrets
+
+User secrets keep values for local development in a file **outside the repository**, so they cannot be committed. Similar mechanisms exist on other platforms under other names (e.g. `.env` files that are ignored by git).
+
+When to use:
+
+- Local development values, especially credentials.
+
+Beware of:
+
+- Only read in the `Development` environment; not a solution for deployments.
+- The file is not encrypted; it is only kept out of the repository.
+
+***
+
+The project needs a `UserSecretsId` (added by `dotnet user-secrets init` or the IDE):
+
+```xml
+<UserSecretsId>wordgame-deployment-demo</UserSecretsId>
+```
+
+Setting a value, e.g. a connection string to a database running locally:
+
+```bash
+dotnet user-secrets set "Database:ConnectionString" "Host=localhost;Database=wordgame;Username=postgres;Password=..." --project WordGame.Api
+dotnet user-secrets list --project WordGame.Api
+```
+
+The values are stored in:
+
+- Linux/macOS: `~/.microsoft/usersecrets/<UserSecretsId>/secrets.json`
+- Windows: `%APPDATA%\Microsoft\UserSecrets\<UserSecretsId>\secrets.json`
+
+### Secrets in deployments
+
+In deployments, secrets are given to the application by the platform it runs on, never committed:
+
+![](assets/12-deployment/secrets-locations.svg){.diagram fig-alt="Secrets are never in the Git repository. On a developer machine they are in the user secrets file outside the repository; in CI they are in the CI system's secrets, used as secrets.NAME; in production a secret manager or a mounted file gives them to the application." fig-align="center"}
+
+### Typed configuration: options
+
+Reading strings with `configuration["Game:WordsPerGame"]` everywhere spreads key names and parsing all over the code. Instead, a section is **bound** to a class:
+
+```{.csharp include="12-deployment/WordGame.Api/Options.cs" region="options"}
+```
+
+***
+
+The classes are registered once:
+
+```{.csharp include="12-deployment/WordGame.Api/Program.cs" region="bind-options"}
+```
+
+And injected where they are needed, as `IOptions<GameOptions>`:
+
+```csharp
+app.MapGet("/api/games/new", async (WordGameContext db, IOptions<GameOptions> options) => ...);
+```
+
+***
+
+![](assets/12-deployment/options-binding.svg){.diagram fig-alt="The Game section of appsettings.json is bound to the GameOptions class. ValidateOnStart checks its attributes when the application starts: if they pass, IOptions<GameOptions> is injected where needed; if not, the application stops at startup and lists every error." fig-align="center"}
+
+### Debugging configuration
+
+When a value is not what it was expected to be, the debug view shows every key, its value, and which source it came from:
+
+```csharp
+if (app.Environment.IsDevelopment())
+{
+    Console.WriteLine(((IConfigurationRoot)app.Configuration).GetDebugView());
+}
+```
+
+::: {.callout-warning}
+The debug view prints **all values, including secrets**. It must never be logged or exposed outside a developer's machine.
+:::
+
+# Containers
+
+Containers run an application in an isolated environment, which is packaged together with everything the application depends on:
+
+![](assets/12-deployment/container-contents.svg){.diagram fig-alt="The image packages everything above the kernel: the application, the .NET runtime, system packages like openssl and ICU, and the operating system userland. The Linux kernel belongs to the host and is shared by all containers." fig-align="center"}
+
+***
+
+Code is built into a **container image**, images are kept in **registries**, and an image being run is a **container**:
+
+![](assets/12-deployment/image-registry-container.svg){.diagram fig-alt="A Dockerfile is built into an image, the image is pushed to a registry, and servers pull it from there. Every running copy of the image is a container: one image, many containers." fig-align="center"}
+
+Because the names are so similar, they are often used interchangeably, and the meaning is derived from the context.
+
+## Containers vs virtual machines
+
+![](assets/12-deployment/vm-vs-container.svg){.diagram fig-alt="Virtual machines each run their own guest kernel on a hypervisor: strong isolation, gigabytes, seconds to minutes to start. Containers share the host's kernel through a container engine: megabytes, milliseconds to start. On macOS and Windows the containers run inside a hidden Linux VM." fig-align="center"}
+
+## Container engines
+
+To build and run containers locally a container engine is needed:
+
+- **Docker Desktop** (macOS, Windows, Linux) - the most widespread; free for personal use, education and small companies, paid for larger companies.
+- **Podman Desktop**, **Rancher Desktop** (macOS, Windows, Linux), **Colima** (macOS) - open source alternatives.
+- **Docker Engine** or **Podman** directly on Linux.
+
+All of them run the same images and accept the same `docker`/`docker compose` commands used in this lecture (with Podman: `podman`/`podman compose`, or its Docker-compatible mode).
+
+## Containerizing an ASP.NET application
+
+A `Dockerfile` describes how the image is built. The demo's one has two **stages**. The first builds the application with the SDK:
+
+```{.dockerfile include="12-deployment/Dockerfile" region="build"}
+```
+
+***
+
+The second is the image that is actually shipped. It starts again from a much smaller image with only the runtime, and copies just the published application from the first stage:
+
+```{.dockerfile include="12-deployment/Dockerfile" region="runtime"}
+```
+
+***
+
+![](assets/12-deployment/multi-stage.svg){.diagram fig-alt="The build stage, based on the SDK image of about 900 MB, contains the SDK, the source code, restored packages and the published application. Only the published application is copied into the final image, based on the runtime image: 237 MB in total. Box heights are to scale." fig-align="center"}
+
+### What is sent to the builder: `.dockerignore`
+
+`docker build .` sends the whole directory (the **build context**) to the builder. `.dockerignore` excludes what must not or need not get into an image:
+
+![](assets/12-deployment/dockerignore.svg){.diagram fig-alt="Of the project folder, Dockerfile and WordGame.Api source are sent to the builder. bin/, obj/, the test project, .git and local secrets are excluded by .dockerignore." fig-align="center"}
+
+***
+
+```{.text include="12-deployment/.dockerignore" region="dockerignore"}
+```
+
+## The layer cache
+
+Every instruction of a `Dockerfile` that changes files (`COPY`, `RUN`, `ADD`) creates a **layer**: the set of files that instruction added or changed. An image is the stack of its layers.
+
+![](assets/12-deployment/layers.svg){.diagram fig-alt="Read from the bottom up: each Dockerfile instruction that changes files creates a layer on top of the previous one. The image is the stack of these layers." fig-align="center"}
+
+### How a layer is found in the cache
+
+Before running an instruction, the builder looks for a layer it already built with the same **cache key**:
+
+![](assets/12-deployment/cache-key.svg){.diagram fig-alt="The cache key of an instruction is made of the parent layer, the instruction's text with its ARG values, and for COPY and ADD a checksum of the copied files. If a layer with the same key was built before, it is reused; if not, the instruction runs, and every layer after it is rebuilt too." fig-align="center"}
+
+Modification times of files are not part of the key, only their contents.
+
+***
+
+Two consequences:
+
+- `RUN` is cached by its text only. `RUN apt-get install curl` is not rerun when a new version of `curl` is released - only when the line or something before it changes.
+- **Once one layer misses the cache, every layer after it is rebuilt**, because its parent changed - even when its own instruction and files did not.
+
+So instructions are ordered **from what changes least to what changes most**: base image, then dependencies, then the code.
+
+### Ordering matters: measured
+
+A cache-unfriendly version copies everything at once:
+
+```{.dockerfile include="12-deployment/Dockerfile.naive" region="naive"}
+```
+
+***
+
+Both Dockerfiles were built once, then one comment line was added to `Program.cs` and they were rebuilt (measured with `docker build --progress=plain`):
+
+![](assets/12-deployment/cache-two-stacks.svg){.diagram fig-alt="After a one-line change to Program.cs, the ordered Dockerfile reuses the restore layer and rebuilds only the source copy and publish: 2.5 s. The naive Dockerfile copies everything at once, so the change invalidates the copy and the publish, which restores all packages again: 8.1 s." fig-align="center"}
+
+### Cache across machines
+
+![](assets/12-deployment/cache-across-machines.svg){.diagram fig-alt="A developer machine keeps its build cache between builds. A fresh CI runner starts with an empty cache, unless the cache is exported to and imported from a shared cache, such as GitHub Actions' cache (type=gha)." fig-align="center"}
+
+- `RUN --mount=type=cache,target=/root/.nuget/packages dotnet restore` keeps the NuGet package folder between builds, even when the restore layer itself has to be rebuilt.
+- `docker build --no-cache` ignores the cache completely, e.g. to pick up security updates of system packages installed with `RUN`.
+
+## Building and running
+
+```sh
+# Build an image from the Dockerfile in the current directory, and name (tag) it
+docker build -t wordgame-api .
+
+# Run it: map port 8080 of the host to port 8080 of the container
+docker run --rm -p 8080:8080 wordgame-api
+
+# Run it with configuration given as environment variables
+docker run --rm -p 8080:8080 -e Game__WordsPerGame=7 wordgame-api
+```
+
+### Without a Dockerfile
+
+The .NET SDK can build an image itself, choosing the right base image and user:
+
+```bash
+dotnet publish WordGame.Api -t:PublishContainer
+```
+
+### Tags and digests
+
+![](assets/12-deployment/tags-digests.svg){.diagram fig-alt="The tag latest pointed to image A yesterday and points to image B today. A digest, sha256:8c6e..., and a tag with the commit SHA by convention always identify the same image." fig-align="center"}
+
+`latest` says nothing about what is inside, so it is a poor choice for deployments: it is impossible to tell what runs, and rolling back to "the previous `latest`" is impossible. Images are tagged with a version or the commit SHA they were built from.
+
+## Running several containers: compose
+
+Applications rarely run alone. `compose.yaml` describes several containers that are started together, on a network of their own:
+
+```{.yaml include="12-deployment/compose.yaml" region="compose"}
+```
+
+***
+
+![](assets/12-deployment/compose-topology.svg){.diagram fig-alt="On the host, port 8080 leads to the api container. The api and db containers share a network created by compose, where the api reaches the database as db:5432. The database port is not published to the host. The database files are kept in the db-data volume. The api starts only once the database is healthy." fig-align="center"}
+
+```bash
+docker compose up --build --wait   # build, start, wait until running/healthy
+docker compose logs api            # what the API printed
+docker compose down -v             # stop and remove everything, including the data volume
+```
+
+Is anything listening on port 8080 of the host?
+
+```bash
+nc -zv localhost 8080                        # Linux, macOS
+Test-NetConnection localhost -Port 8080      # Windows (PowerShell)
+```
+
+# Making sure it starts up
+
+A deployment is successful when the new version **serves requests**, not when its container has started. Between the two, much can go wrong:
+
+![](assets/12-deployment/startup-timeline.svg){.diagram fig-alt="Container starts, options are validated, migrations are applied, the server listens, the application is live, then ready, then it gets traffic. Each failure stops it at its step: wrong CPU architecture at the start, invalid configuration at validation, an unreachable database at migrations, a taken port at listening; a database that goes down later makes it not ready." fig-align="center"}
+
+The goal: every such problem is **detected immediately, reported clearly, and stops the rollout** before users notice.
+
+## Fail fast on invalid configuration
+
+`ValidateOnStart()` (see [Typed configuration](#typed-configuration-options)) checks all options when the application starts. Without it, a missing connection string would be noticed only by the first request that needs the database - possibly hours later, by a user.
+
+```bash
+$ dotnet run --project WordGame.Api
+fail: Microsoft.Extensions.Hosting.Internal.Host[11]
+      Hosting failed to start
+      Microsoft.Extensions.Options.OptionsValidationException: DataAnnotation validation
+      failed for 'DatabaseOptions' members: 'ConnectionString' with the error:
+      'The ConnectionString field is required.'.
+```
+
+The process exits with a non-zero code, so whatever started it - compose, Kubernetes, a deployment pipeline - knows that it failed.
+
+***
+
+![](assets/12-deployment/fail-fast-cost.svg){.diagram fig-alt="Conceptual chart. Found at startup, the deployment stops and the old version keeps serving. Found by the first request that needs it, users get errors. Found hours later by a user, much more is affected." fig-align="center"}
+
+## Startup work: migrations
+
+The database schema has to match the code before the first request. The demo applies EF Core migrations in a hosted service:
+
+```{.csharp include="12-deployment/WordGame.Api/Words.cs" region="migrate"}
+```
+
+***
+
+![](assets/12-deployment/migration-race.svg){.diagram fig-alt="Left: three instances starting at once all try to migrate the same database at the same time. Right: a migration bundle runs once in the deployment, then the instances start against the already migrated database." fig-align="center"}
+
+Migrating on startup also needs a database user that may change the schema.
+
+The alternative is a **separate migration step** in the deployment, before the new version starts: `dotnet ef migrations bundle` creates an executable that applies the migrations, run once per deployment. And migrations are written so that the old version still works with the new schema while both run during the rollout (e.g. a column is added in one release and the old one removed in a later one).
+
+## Health checks: live and ready
+
+A health check is an endpoint the platform calls to ask the application how it is. Two different questions are asked - is it **live**, and is it **ready**:
+
+![](assets/12-deployment/live-ready.svg){.diagram fig-alt="Live and ready: the instance gets traffic. Live but not ready: it keeps running but gets no traffic until it is ready. Not live: the platform restarts it." fig-align="center"}
+
+***
+
+Why they must be separate:
+
+![](assets/12-deployment/db-outage.svg){.diagram fig-alt="If the liveness check includes the database, a short database outage makes the platform restart every instance, which fixes nothing and turns it into a full outage. If only the readiness check includes it, the instances stop getting traffic and come back as soon as the database does." fig-align="center"}
+
+***
+
+```{.csharp include="12-deployment/WordGame.Api/Program.cs" region="health-services"}
+```
+
+```{.csharp include="12-deployment/WordGame.Api/Program.cs" region="health-endpoints"}
+```
+
+***
+
+The test starts the application without a reachable database:
+
+```{.csharp include="12-deployment/WordGame.Api.Tests/StartupTests.cs" region="health"}
+```
+
+## Dependencies start in order
+
+A running container is not a ready one: PostgreSQL needs a few seconds after its container starts before it accepts connections. In `compose.yaml` above:
+
+- the `db` service has a `healthcheck` (`pg_isready`),
+- `api` has `depends_on: db: condition: service_healthy`, so it is started only once the database answers.
+
+![](assets/12-deployment/depends-on.svg){.diagram fig-alt="The database container starts at once but accepts connections only a few seconds later. Without a health condition the API starts immediately, its migration cannot connect and it exits. With depends_on condition service_healthy the API starts only after the database is healthy." fig-align="center"}
+
+## Smoke test
+
+A smoke test is a quick check, after deploying, that the deployed thing works at all: it starts, becomes ready and answers one real request.
+
+![](assets/12-deployment/test-levels.svg){.diagram fig-alt="Unit tests run single classes and catch logic errors. Integration tests run the application in memory and catch API contract and configuration binding errors. The smoke test runs the real image with compose and a real PostgreSQL and catches Dockerfile, image, configuration, migration, port and network errors." fig-align="center"}
+
+***
+
+The demo's one runs in CI on every push:
+
+```{.bash include="12-deployment/smoke-test.sh" region="smoke"}
+```
+
+# CI/CD
+
+CI - continuous integration.
+CD - continuous delivery or continuous deployment.
+
+Together, CI/CD is the automated integration, testing and delivery of code, assisted by tooling.
+
+***
+
+![](assets/12-deployment/ci-cd-pipeline.svg){.diagram fig-alt="Continuous integration: a commit is built, tested and analyzed; on failure the developer gets feedback. Continuous delivery/deployment: the image is published, deployed to staging and tested, then deployed to production; if staging fails it is not promoted, if production is unhealthy it is rolled back." fig-align="center"}
+
+## Continuous integration
+
+> CI is a software engineering practice that continually merges artifacts, including source code updates from all members of a team, into a shared mainline <...>.
+
+In practice: changes are merged into the main branch **frequently** (at least daily) and every change is **automatically verified**.
+
+***
+
+Steps that are commonly automated:
+
+- Building the program,
+- Running unit and integration tests,
+- Checking formatting and linting,
+- Static code analysis,
+- Measuring test coverage,
+- Building the container image and smoke testing it.
+
+### Trunk-based development
+
+Frequent merging works only with small, short-lived branches merged into one main branch - the "trunk":
+
+![](assets/12-deployment/trunk-based.svg){.diagram fig-alt="Trunk-based: many small branches leave main and merge back within hours to a day. A long-lived feature branch drifts away from main for weeks while others keep merging, and merging it back becomes a project of its own with many conflicts." fig-align="center"}
+
+***
+
+What makes that safe:
+
+- **Branch protection**: the main branch accepts changes only through pull requests whose required CI checks passed.
+- **Fast pipelines**: if CI takes an hour, people batch changes to avoid waiting.
+- **Feature flags**: unfinished features are merged but switched off, instead of waiting on a branch.
+
+## GitHub Actions
+
+GitHub Actions runs workflows on GitHub's machines (runners) when something happens in the repository: a push, a pull request, a schedule, a manual trigger.
+
+- Workflows are `.yml` files in `.github/workflows/`.
+- Their runs are listed in the repository's "Actions" tab.
+- Public repositories run for free; private ones get a monthly amount of free minutes.
+
+***
+
+The building blocks: a **workflow** contains **jobs**, a job is a sequence of **steps**. A step that fails (exits with a non-zero code) fails its job.
+
+![](assets/12-deployment/actions-structure.svg){.diagram fig-alt="A workflow file is started by events. It contains jobs; each job runs on its own fresh runner, and jobs run in parallel unless one needs another. A job is a sequence of steps: shell commands or actions; a failing step fails the job." fig-align="center"}
+
+### A minimal pipeline
+
+Builds and tests every pull request to `main`:
+
+```yaml
+name: Build and test
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    # Killed after 10 minutes instead of GitHub's default of 6 hours,
+    # e.g. when a test hangs or a process is left running
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Build
+        run: dotnet build
+      - name: Test
+        run: dotnet test --no-build
+```
+
+### The demo's pipeline
+
+The pipeline of this repository tests the demo, reports coverage, builds the image, starts it and checks that it starts up - on two CPU architectures:
+
+![](assets/12-deployment/demo-pipeline.svg){.diagram fig-alt="The matrix runs the same steps in parallel on an amd64 and an arm64 runner: test with coverage, coverage summary, smoke test of the image, and a build for the other architecture." fig-align="center"}
+
+### Secrets in pipelines
+
+- Secrets are stored in the repository or organization settings (Settings → Secrets and variables → Actions) and used as `${{ secrets.NAME }}`.
+- GitHub masks them in the logs, but a step can still leak them (e.g. printing them base64-encoded), so they are given only to the steps that need them.
+- `secrets.GITHUB_TOKEN` is created for every run, expires after it, and has only the permissions listed under `permissions`.
+- Better than long-lived cloud credentials: **OIDC**, where the cloud trusts GitHub's identity of the workflow and gives it a short-lived token.
+
+### Fast and safe pipelines
+
+Fast:
+
+- Cache what does not change: `actions/setup-dotnet` can cache NuGet packages, Docker layers are cached with `cache-from: type=gha`.
+- Run independent jobs in parallel; split slow test suites.
+
+Safe:
+
+- Third-party actions run with access to the code and the token. Pin them to a full commit SHA (`uses: some/action@8f4b7f8...`), since a tag like `@v1` can be moved to different code.
+- Dependabot keeps pinned versions of actions and packages up to date.
+
+## Deploying
+
+The deployment itself depends on the platform: a cloud service that runs containers (Azure Container Apps, AWS ECS/App Runner, Google Cloud Run, Fly.io), Kubernetes, or a virtual machine with compose. The pipeline then:
+
+![](assets/12-deployment/deploy-loop.svg){.diagram fig-alt="The pipeline tells the platform to run the new image tag, waits until it is ready and runs the smoke test. If all passes the new version stays; if any step fails, the previous SHA tag is deployed again." fig-align="center"}
+
+### Deployment strategies
+
+![](assets/12-deployment/deployment-strategies.svg){.diagram fig-alt="Recreate: traffic stops, then goes fully to the new version - downtime in between. Rolling: the share moves in steps as instances are replaced. Blue/green: all traffic switches at once, the old version is kept for rollback. Canary: 5%, then 25%, then 100%. Feature flags: the new code gets all traffic, while the feature is turned on for more and more users separately." fig-align="center"}
+
+***
+
+All of them rely on what was built earlier in this lecture:
+
+- **readiness checks** decide when a new instance may get traffic,
+- **immutable, SHA-tagged images** make rollback "deploy the previous tag",
+- **backward-compatible migrations** let old and new versions share the database.
+
+### Measuring delivery: DORA metrics
+
+The DORA research program found four metrics that separate high-performing teams from others:
+
+- **Deployment frequency** - how often changes reach production.
+- **Lead time for changes** - from commit to running in production.
+- **Change failure rate** - the share of deployments that cause a failure.
+- **Time to restore service** - how fast a failure is fixed or rolled back.
+
+***
+
+![](assets/12-deployment/dora.svg){.diagram fig-alt="Schematic of the DORA findings: teams that deploy rarely also have a high share of failing changes; teams that deploy on demand have the lowest. Better teams are better at both." fig-align="center"}
+
+# Further reading
+
+- SWEBOK, chapter 6: Software Engineering Operations.
+- [Google SRE workbook: configuration design](https://sre.google/workbook/configuration-design/) and [configuration specifics](https://sre.google/workbook/configuration-specifics/).
+- [The twelve-factor app: config](https://12factor.net/config).
+- [Configuration in ASP.NET Core](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/configuration/) and [the options pattern](https://learn.microsoft.com/en-us/dotnet/core/extensions/options).
+- [Safe storage of app secrets in development](https://learn.microsoft.com/en-us/aspnet/core/security/app-secrets).
+- [Health checks in ASP.NET Core](https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/health-checks).
+- [Docker build cache](https://docs.docker.com/build/cache/) and [multi-platform builds](https://docs.docker.com/build/building/multi-platform/).
+- [DORA: the four keys](https://dora.dev/guides/dora-metrics-four-keys/).
+- Jez Humble, David Farley: *Continuous Delivery*.

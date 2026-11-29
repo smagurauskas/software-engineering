@@ -59,3 +59,51 @@
   box-shadow: none;
   box-sizing: border-box;
 }
+
+/* Title slide: a subtitle (front matter `subtitle:`) sits at the bottom of the
+ * slide. The two auto margins split the free space, so the title stays in the
+ * middle and the subtitle is pushed down. */
+.reveal .slides > section#title-slide:has(.subtitle) {
+  display: flex !important;
+  flex-direction: column;
+  height: 100%;
+  top: 0 !important;
+  box-sizing: border-box;
+}
+
+.reveal #title-slide:has(.subtitle) .title {
+  margin-top: auto;
+}
+
+.reveal #title-slide .subtitle {
+  margin-top: auto;
+  font-size: 0.6em;
+  color: #666;
+}
+
+/* Diagrams (images with the `.diagram` class) fill the space left on their
+ * slide: as wide as the slide allows, or as tall as the space under the text
+ * allows - whichever runs out first. The aspect ratio is kept. */
+.reveal .slides section.slide > .quarto-figure:has(img.diagram) {
+  flex: 1 1 0;
+  min-height: 0;
+  margin: 0.3em 0 0;
+}
+
+.reveal .quarto-figure:has(img.diagram) figure,
+.reveal .quarto-figure:has(img.diagram) figure > p {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.reveal .quarto-figure img.diagram {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  margin: 0;
+}

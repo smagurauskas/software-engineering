@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 400" width="1000" height="400" role="img" aria-labelledby="t d">
+<title id="t">What .dockerignore keeps out of the build</title>
+<desc id="d">Of the project folder, Dockerfile and WordGame.Api source are sent to the builder. bin/, obj/, the test project, .git and local secrets are excluded by .dockerignore.</desc>
+<defs><marker id="a8a8a8a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a8a8a"/></marker></defs>
+<rect width="1000" height="400" fill="#ffffff"/>
+<g font-family="'Source Sans Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+<rect x="20.0" y="20.0" width="470.0" height="360.0" rx="8" fill="#ffffff" stroke="#5c5c5c" stroke-width="1.5"/>
+<text x="40.0" y="46.0" font-size="20" text-anchor="start" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="600" font-family="'Source Code Pro', Consolas, Menlo, monospace">12-deployment/</text>
+<circle cx="60.0" cy="90.0" r="12" fill="#008a17" stroke="#ffffff" stroke-width="2"/>
+<path d="M54.6,90.0 L58.8,94.8 L66.0,85.2" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="84.0" y="90.0" font-size="19" text-anchor="start" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-family="'Source Code Pro', Consolas, Menlo, monospace">Dockerfile</text>
+<circle cx="60.0" cy="132.0" r="12" fill="#008a17" stroke="#ffffff" stroke-width="2"/>
+<path d="M54.6,132.0 L58.8,136.8 L66.0,127.2" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="84.0" y="132.0" font-size="19" text-anchor="start" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-family="'Source Code Pro', Consolas, Menlo, monospace">WordGame.Api/  (source)</text>
+<circle cx="60.0" cy="174.0" r="12" fill="#d62f30" stroke="#ffffff" stroke-width="2"/>
+<path d="M55.2,169.2 L64.8,178.8 M64.8,169.2 L55.2,178.8" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="84.0" y="174.0" font-size="19" text-anchor="start" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve" font-family="'Source Code Pro', Consolas, Menlo, monospace">WordGame.Api/bin/, obj/</text>
+<line x1="84.0" y1="174.0" x2="323.2" y2="174.0" stroke="#5c5c5c" stroke-width="1.2" stroke-linecap="round"/>
+<circle cx="60.0" cy="216.0" r="12" fill="#d62f30" stroke="#ffffff" stroke-width="2"/>
+<path d="M55.2,211.2 L64.8,220.8 M64.8,211.2 L55.2,220.8" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="84.0" y="216.0" font-size="19" text-anchor="start" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve" font-family="'Source Code Pro', Consolas, Menlo, monospace">WordGame.Api.Tests/</text>
+<line x1="84.0" y1="216.0" x2="281.6" y2="216.0" stroke="#5c5c5c" stroke-width="1.2" stroke-linecap="round"/>
+<circle cx="60.0" cy="258.0" r="12" fill="#d62f30" stroke="#ffffff" stroke-width="2"/>
+<path d="M55.2,253.2 L64.8,262.8 M64.8,253.2 L55.2,262.8" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="84.0" y="258.0" font-size="19" text-anchor="start" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve" font-family="'Source Code Pro', Consolas, Menlo, monospace">.git/</text>
+<line x1="84.0" y1="258.0" x2="136.0" y2="258.0" stroke="#5c5c5c" stroke-width="1.2" stroke-linecap="round"/>
+<circle cx="60.0" cy="300.0" r="12" fill="#d62f30" stroke="#ffffff" stroke-width="2"/>
+<path d="M55.2,295.2 L64.8,304.8 M64.8,295.2 L55.2,304.8" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="84.0" y="300.0" font-size="19" text-anchor="start" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve" font-family="'Source Code Pro', Consolas, Menlo, monospace">secrets.json, .env</text>
+<line x1="84.0" y1="300.0" x2="271.2" y2="300.0" stroke="#5c5c5c" stroke-width="1.2" stroke-linecap="round"/>
+<circle cx="60.0" cy="342.0" r="12" fill="#d62f30" stroke="#ffffff" stroke-width="2"/>
+<path d="M55.2,337.2 L64.8,346.8 M64.8,337.2 L55.2,346.8" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="84.0" y="342.0" font-size="19" text-anchor="start" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve" font-family="'Source Code Pro', Consolas, Menlo, monospace">TestResults/</text>
+<line x1="84.0" y1="342.0" x2="208.8" y2="342.0" stroke="#5c5c5c" stroke-width="1.2" stroke-linecap="round"/>
+<rect x="640.0" y="130.0" width="330.0" height="140.0" rx="8" fill="#e3effc" stroke="#257de0" stroke-width="1.5"/>
+<text x="805.0" y="174.0" font-size="20" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">builder</text>
+<text x="805.0" y="200.0" font-size="20" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">(sees only the</text>
+<text x="805.0" y="226.0" font-size="20" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">build context)</text>
+<line x1="494.0" y1="200.0" x2="636.0" y2="200.0" stroke="#8a8a8a" stroke-width="2" stroke-linecap="round" marker-end="url(#a8a8a8a)"/>
+<text x="565.0" y="158.9" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">build</text>
+<text x="565.0" y="181.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">context</text>
+</g>
+</svg>

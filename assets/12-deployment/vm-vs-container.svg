@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1150 470" width="1150" height="470" role="img" aria-labelledby="t d">
+<title id="t">Virtual machines vs containers</title>
+<desc id="d">Virtual machines each run their own guest kernel on a hypervisor: strong isolation, gigabytes, seconds to minutes to start. Containers share the host&#x27;s kernel through a container engine: megabytes, milliseconds to start. On macOS and Windows the containers run inside a hidden Linux VM.</desc>
+<defs></defs>
+<rect width="1150" height="470" fill="#ffffff"/>
+<g font-family="'Source Sans Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+<rect x="20.0" y="342.0" width="340.0" height="48.0" rx="5" fill="#f4f4f4" stroke="#5c5c5c" stroke-width="1.5"/>
+<text x="190.0" y="366.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">hardware</text>
+<rect x="20.0" y="288.0" width="340.0" height="48.0" rx="5" fill="#f4f4f4" stroke="#5c5c5c" stroke-width="1.5"/>
+<text x="190.0" y="312.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">hypervisor</text>
+<rect x="20.0" y="234.0" width="167.0" height="48.0" rx="5" fill="#fde8dd" stroke="#f47230" stroke-width="1.5"/>
+<text x="103.5" y="258.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">guest OS + kernel</text>
+<rect x="193.0" y="234.0" width="167.0" height="48.0" rx="5" fill="#fde8dd" stroke="#f47230" stroke-width="1.5"/>
+<text x="276.5" y="258.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">guest OS + kernel</text>
+<rect x="20.0" y="180.0" width="167.0" height="48.0" rx="5" fill="#fde8dd" stroke="#f47230" stroke-width="1.5"/>
+<text x="103.5" y="204.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">libraries</text>
+<rect x="193.0" y="180.0" width="167.0" height="48.0" rx="5" fill="#fde8dd" stroke="#f47230" stroke-width="1.5"/>
+<text x="276.5" y="204.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">libraries</text>
+<rect x="20.0" y="126.0" width="167.0" height="48.0" rx="5" fill="#fde8dd" stroke="#f47230" stroke-width="1.5"/>
+<text x="103.5" y="150.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">app</text>
+<rect x="193.0" y="126.0" width="167.0" height="48.0" rx="5" fill="#fde8dd" stroke="#f47230" stroke-width="1.5"/>
+<text x="276.5" y="150.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">app</text>
+<rect x="400.0" y="342.0" width="340.0" height="48.0" rx="5" fill="#f4f4f4" stroke="#5c5c5c" stroke-width="1.5"/>
+<text x="570.0" y="366.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">hardware</text>
+<rect x="400.0" y="288.0" width="340.0" height="48.0" rx="5" fill="#f4f4f4" stroke="#5c5c5c" stroke-width="1.5"/>
+<text x="570.0" y="312.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">Linux + its kernel</text>
+<rect x="400.0" y="234.0" width="340.0" height="48.0" rx="5" fill="#f4f4f4" stroke="#5c5c5c" stroke-width="1.5"/>
+<text x="570.0" y="258.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">container engine</text>
+<rect x="400.0" y="180.0" width="109.3" height="48.0" rx="5" fill="#e3effc" stroke="#257de0" stroke-width="1.5"/>
+<text x="454.7" y="204.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">libs</text>
+<rect x="515.3" y="180.0" width="109.3" height="48.0" rx="5" fill="#e3effc" stroke="#257de0" stroke-width="1.5"/>
+<text x="570.0" y="204.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">libs</text>
+<rect x="630.7" y="180.0" width="109.3" height="48.0" rx="5" fill="#e3effc" stroke="#257de0" stroke-width="1.5"/>
+<text x="685.3" y="204.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">libs</text>
+<rect x="400.0" y="126.0" width="109.3" height="48.0" rx="5" fill="#e3effc" stroke="#257de0" stroke-width="1.5"/>
+<text x="454.7" y="150.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">app</text>
+<rect x="515.3" y="126.0" width="109.3" height="48.0" rx="5" fill="#e3effc" stroke="#257de0" stroke-width="1.5"/>
+<text x="570.0" y="150.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">app</text>
+<rect x="630.7" y="126.0" width="109.3" height="48.0" rx="5" fill="#e3effc" stroke="#257de0" stroke-width="1.5"/>
+<text x="685.3" y="150.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">app</text>
+<rect x="790.0" y="350.0" width="340.0" height="40.0" rx="5" fill="#f4f4f4" stroke="#5c5c5c" stroke-width="1.5"/>
+<text x="960.0" y="370.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">hardware</text>
+<rect x="790.0" y="304.0" width="340.0" height="40.0" rx="5" fill="#f4f4f4" stroke="#5c5c5c" stroke-width="1.5"/>
+<text x="960.0" y="324.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">macOS / Windows</text>
+<rect x="790.0" y="258.0" width="340.0" height="40.0" rx="5" fill="#ffffff" stroke="#5c5c5c" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="960.0" y="278.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">hidden Linux VM + kernel</text>
+<rect x="790.0" y="212.0" width="340.0" height="40.0" rx="5" fill="#f4f4f4" stroke="#5c5c5c" stroke-width="1.5"/>
+<text x="960.0" y="232.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">container engine</text>
+<rect x="790.0" y="166.0" width="109.3" height="40.0" rx="5" fill="#e3effc" stroke="#257de0" stroke-width="1.5"/>
+<text x="844.7" y="186.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">libs</text>
+<rect x="905.3" y="166.0" width="109.3" height="40.0" rx="5" fill="#e3effc" stroke="#257de0" stroke-width="1.5"/>
+<text x="960.0" y="186.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">libs</text>
+<rect x="1020.7" y="166.0" width="109.3" height="40.0" rx="5" fill="#e3effc" stroke="#257de0" stroke-width="1.5"/>
+<text x="1075.3" y="186.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">libs</text>
+<rect x="790.0" y="120.0" width="109.3" height="40.0" rx="5" fill="#e3effc" stroke="#257de0" stroke-width="1.5"/>
+<text x="844.7" y="140.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">app</text>
+<rect x="905.3" y="120.0" width="109.3" height="40.0" rx="5" fill="#e3effc" stroke="#257de0" stroke-width="1.5"/>
+<text x="960.0" y="140.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">app</text>
+<rect x="1020.7" y="120.0" width="109.3" height="40.0" rx="5" fill="#e3effc" stroke="#257de0" stroke-width="1.5"/>
+<text x="1075.3" y="140.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">app</text>
+<text x="190.0" y="418.0" font-size="21" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="700">Virtual machines</text>
+<text x="190.0" y="448.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">GBs · starts in seconds to minutes</text>
+<text x="570.0" y="418.0" font-size="21" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="700">Containers on Linux</text>
+<text x="570.0" y="448.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">MBs · starts in milliseconds</text>
+<text x="960.0" y="418.0" font-size="21" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="700">Containers on macOS/Windows</text>
+<text x="960.0" y="448.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">the same, inside a Linux VM</text>
+</g>
+</svg>

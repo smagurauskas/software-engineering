@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 340" width="1100" height="340" role="img" aria-labelledby="t d">
+<title id="t">A short database outage, two ways</title>
+<desc id="d">If the liveness check includes the database, a short database outage makes the platform restart every instance, which fixes nothing and turns it into a full outage. If only the readiness check includes it, the instances stop getting traffic and come back as soon as the database does.</desc>
+<defs><marker id="a5c5c5c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5c5c5c"/></marker></defs>
+<rect width="1100" height="340" fill="#ffffff"/>
+<g font-family="'Source Sans Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+<rect x="560.0" y="30.0" width="230.0" height="300.0" rx="0" fill="#fbe3e3" stroke="#fbe3e3" stroke-width="1.5"/>
+<text x="675.0" y="50.0" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#d62f30" xml:space="preserve" font-weight="600">database down</text>
+<circle cx="30.0" cy="125.0" r="14" fill="#d62f30" stroke="#ffffff" stroke-width="2"/>
+<path d="M24.4,119.4 L35.6,130.6 M35.6,119.4 L24.4,130.6" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="56.0" y="112.0" font-size="19" text-anchor="start" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="700">liveness includes</text>
+<text x="56.0" y="140.0" font-size="19" text-anchor="start" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="700">the database</text>
+<rect x="330.0" y="90.0" width="226.0" height="70.0" rx="4" fill="#e2f3e5" stroke="#008a17" stroke-width="1.5"/>
+<text x="443.0" y="125.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">serving</text>
+<rect x="560.0" y="90.0" width="376.0" height="70.0" rx="4" fill="#fbe3e3" stroke="#d62f30" stroke-width="1.5"/>
+<text x="748.0" y="125.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">restarting all instances…</text>
+<rect x="940.0" y="90.0" width="136.0" height="70.0" rx="4" fill="#e2f3e5" stroke="#008a17" stroke-width="1.5"/>
+<text x="1008.0" y="125.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">serving</text>
+<circle cx="30.0" cy="245.0" r="14" fill="#008a17" stroke="#ffffff" stroke-width="2"/>
+<path d="M23.7,245.0 L28.6,250.6 L37.0,239.4" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="56.0" y="232.0" font-size="19" text-anchor="start" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="700">only readiness</text>
+<text x="56.0" y="260.0" font-size="19" text-anchor="start" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="700">includes it</text>
+<rect x="330.0" y="210.0" width="226.0" height="70.0" rx="4" fill="#e2f3e5" stroke="#008a17" stroke-width="1.5"/>
+<text x="443.0" y="245.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">serving</text>
+<rect x="560.0" y="210.0" width="226.0" height="70.0" rx="4" fill="#fdf3d8" stroke="#d2a106" stroke-width="1.5"/>
+<text x="673.0" y="245.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">not ready</text>
+<rect x="790.0" y="210.0" width="286.0" height="70.0" rx="4" fill="#e2f3e5" stroke="#008a17" stroke-width="1.5"/>
+<text x="933.0" y="245.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">serving</text>
+<line x1="330.0" y1="320.0" x2="1090.0" y2="320.0" stroke="#5c5c5c" stroke-width="1.5" stroke-linecap="round" marker-end="url(#a5c5c5c)"/>
+<text x="1080.0" y="304.0" font-size="16" text-anchor="end" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">time</text>
+</g>
+</svg>

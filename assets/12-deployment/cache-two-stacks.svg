@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 480" width="1100" height="480" role="img" aria-labelledby="t d">
+<title id="t">Rebuild after one code change: the order of instructions matters</title>
+<desc id="d">After a one-line change to Program.cs, the ordered Dockerfile reuses the restore layer and rebuilds only the source copy and publish: 2.5 s. The naive Dockerfile copies everything at once, so the change invalidates the copy and the publish, which restores all packages again: 8.1 s.</desc>
+<defs></defs>
+<rect width="1100" height="480" fill="#ffffff"/>
+<g font-family="'Source Sans Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+<text x="240.0" y="20.0" font-size="21" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="700">Dockerfile: dependencies first</text>
+<rect x="30.0" y="348.0" width="420.0" height="52.0" rx="5" fill="#e2f3e5" stroke="#008a17" stroke-width="1.5"/>
+<text x="82.0" y="374.0" font-size="18" text-anchor="start" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-family="'Source Code Pro', Consolas, Menlo, monospace">FROM sdk:10.0</text>
+<circle cx="56.0" cy="374.0" r="12" fill="#008a17" stroke="#ffffff" stroke-width="2"/>
+<path d="M50.6,374.0 L54.8,378.8 L62.0,369.2" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="438.0" y="374.0" font-size="17" text-anchor="end" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">cached</text>
+<rect x="30.0" y="287.0" width="420.0" height="52.0" rx="5" fill="#e2f3e5" stroke="#008a17" stroke-width="1.5"/>
+<text x="82.0" y="313.0" font-size="18" text-anchor="start" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-family="'Source Code Pro', Consolas, Menlo, monospace">WORKDIR /src</text>
+<circle cx="56.0" cy="313.0" r="12" fill="#008a17" stroke="#ffffff" stroke-width="2"/>
+<path d="M50.6,313.0 L54.8,317.8 L62.0,308.2" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="438.0" y="313.0" font-size="17" text-anchor="end" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">cached</text>
+<rect x="30.0" y="226.0" width="420.0" height="52.0" rx="5" fill="#e2f3e5" stroke="#008a17" stroke-width="1.5"/>
+<text x="82.0" y="252.0" font-size="18" text-anchor="start" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-family="'Source Code Pro', Consolas, Menlo, monospace">COPY *.csproj</text>
+<circle cx="56.0" cy="252.0" r="12" fill="#008a17" stroke="#ffffff" stroke-width="2"/>
+<path d="M50.6,252.0 L54.8,256.8 L62.0,247.2" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="438.0" y="252.0" font-size="17" text-anchor="end" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">cached</text>
+<rect x="30.0" y="165.0" width="420.0" height="52.0" rx="5" fill="#e2f3e5" stroke="#008a17" stroke-width="1.5"/>
+<text x="82.0" y="191.0" font-size="18" text-anchor="start" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-family="'Source Code Pro', Consolas, Menlo, monospace">RUN dotnet restore</text>
+<circle cx="56.0" cy="191.0" r="12" fill="#008a17" stroke="#ffffff" stroke-width="2"/>
+<path d="M50.6,191.0 L54.8,195.8 L62.0,186.2" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="438.0" y="191.0" font-size="17" text-anchor="end" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">cached</text>
+<rect x="30.0" y="104.0" width="420.0" height="52.0" rx="5" fill="#fbe3e3" stroke="#d62f30" stroke-width="1.5"/>
+<text x="82.0" y="130.0" font-size="18" text-anchor="start" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-family="'Source Code Pro', Consolas, Menlo, monospace">COPY WordGame.Api/</text>
+<circle cx="56.0" cy="130.0" r="12" fill="#d62f30" stroke="#ffffff" stroke-width="2"/>
+<path d="M51.2,125.2 L60.8,134.8 M60.8,125.2 L51.2,134.8" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="438.0" y="130.0" font-size="17" text-anchor="end" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">changed</text>
+<rect x="30.0" y="43.0" width="420.0" height="52.0" rx="5" fill="#fbe3e3" stroke="#d62f30" stroke-width="1.5"/>
+<text x="82.0" y="69.0" font-size="18" text-anchor="start" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-family="'Source Code Pro', Consolas, Menlo, monospace">RUN dotnet publish</text>
+<circle cx="56.0" cy="69.0" r="12" fill="#d62f30" stroke="#ffffff" stroke-width="2"/>
+<path d="M51.2,64.2 L60.8,73.8 M60.8,64.2 L51.2,73.8" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="438.0" y="69.0" font-size="17" text-anchor="end" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">2.5 s</text>
+<text x="830.0" y="20.0" font-size="21" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="700">Dockerfile.naive: everything at once</text>
+<rect x="620.0" y="348.0" width="420.0" height="52.0" rx="5" fill="#e2f3e5" stroke="#008a17" stroke-width="1.5"/>
+<text x="672.0" y="374.0" font-size="18" text-anchor="start" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-family="'Source Code Pro', Consolas, Menlo, monospace">FROM sdk:10.0</text>
+<circle cx="646.0" cy="374.0" r="12" fill="#008a17" stroke="#ffffff" stroke-width="2"/>
+<path d="M640.6,374.0 L644.8,378.8 L652.0,369.2" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1028.0" y="374.0" font-size="17" text-anchor="end" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">cached</text>
+<rect x="620.0" y="287.0" width="420.0" height="52.0" rx="5" fill="#e2f3e5" stroke="#008a17" stroke-width="1.5"/>
+<text x="672.0" y="313.0" font-size="18" text-anchor="start" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-family="'Source Code Pro', Consolas, Menlo, monospace">WORKDIR /src</text>
+<circle cx="646.0" cy="313.0" r="12" fill="#008a17" stroke="#ffffff" stroke-width="2"/>
+<path d="M640.6,313.0 L644.8,317.8 L652.0,308.2" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1028.0" y="313.0" font-size="17" text-anchor="end" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">cached</text>
+<rect x="620.0" y="226.0" width="420.0" height="52.0" rx="5" fill="#fbe3e3" stroke="#d62f30" stroke-width="1.5"/>
+<text x="672.0" y="252.0" font-size="18" text-anchor="start" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-family="'Source Code Pro', Consolas, Menlo, monospace">COPY . .</text>
+<circle cx="646.0" cy="252.0" r="12" fill="#d62f30" stroke="#ffffff" stroke-width="2"/>
+<path d="M641.2,247.2 L650.8,256.8 M650.8,247.2 L641.2,256.8" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1028.0" y="252.0" font-size="17" text-anchor="end" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">changed</text>
+<rect x="620.0" y="165.0" width="420.0" height="52.0" rx="5" fill="#fbe3e3" stroke="#d62f30" stroke-width="1.5"/>
+<text x="672.0" y="191.0" font-size="18" text-anchor="start" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-family="'Source Code Pro', Consolas, Menlo, monospace">RUN dotnet publish</text>
+<circle cx="646.0" cy="191.0" r="12" fill="#d62f30" stroke="#ffffff" stroke-width="2"/>
+<path d="M641.2,186.2 L650.8,195.8 M650.8,186.2 L641.2,195.8" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1028.0" y="191.0" font-size="17" text-anchor="end" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">8.1 s</text>
+<text x="830.0" y="104.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#d62f30" xml:space="preserve" font-style="italic">restores all packages</text>
+<text x="830.0" y="126.1" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#d62f30" xml:space="preserve" font-style="italic">again, on every change</text>
+<text x="240.0" y="440.0" font-size="24" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="700">rebuild: 2.5 s</text>
+<text x="830.0" y="440.0" font-size="24" text-anchor="middle" dominant-baseline="central" fill="#d62f30" xml:space="preserve" font-weight="700">rebuild: 8.1 s</text>
+</g>
+</svg>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 450" width="900" height="450" role="img" aria-labelledby="t d">
+<title id="t">Speed and stability are not a trade-off</title>
+<desc id="d">Schematic of the DORA findings: teams that deploy rarely also have a high share of failing changes; teams that deploy on demand have the lowest. Better teams are better at both.</desc>
+<defs><marker id="a5c5c5c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5c5c5c"/></marker></defs>
+<rect width="900" height="450" fill="#ffffff"/>
+<g font-family="'Source Sans Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+<line x1="90.0" y1="360.0" x2="870.0" y2="360.0" stroke="#5c5c5c" stroke-width="1.5" stroke-linecap="round" marker-end="url(#a5c5c5c)"/>
+<line x1="90.0" y1="360.0" x2="90.0" y2="20.0" stroke="#5c5c5c" stroke-width="1.5" stroke-linecap="round" marker-end="url(#a5c5c5c)"/>
+<text x="475.0" y="412.0" font-size="21" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">Deployment frequency →</text>
+<text x="90.0" y="382.0" font-size="16" text-anchor="start" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">a few times a year</text>
+<text x="860.0" y="382.0" font-size="16" text-anchor="end" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve">on demand, many times a day</text>
+<text x="54.0" y="195.0" font-size="21" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" transform="rotate(-90 54.0 195.0)">Change failure rate →</text>
+<circle cx="182.4" cy="96.0" r="52" fill="#fbe3e3" stroke="#5c5c5c" stroke-width="1.2"/>
+<text x="182.4" y="96.0" font-size="20" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="700">low</text>
+<circle cx="413.4" cy="195.0" r="48" fill="#fdf3d8" stroke="#5c5c5c" stroke-width="1.2"/>
+<text x="413.4" y="195.0" font-size="20" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="700">medium</text>
+<circle cx="598.2" cy="254.4" r="46" fill="#e3effc" stroke="#5c5c5c" stroke-width="1.2"/>
+<text x="598.2" y="254.4" font-size="20" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="700">high</text>
+<circle cx="767.6" cy="320.4" r="44" fill="#e2f3e5" stroke="#5c5c5c" stroke-width="1.2"/>
+<text x="767.6" y="320.4" font-size="20" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="700">elite</text>
+<path d="M244.0,56.4 C475.0,63.0 667.5,162.0 752.2,261.0" fill="none" stroke="#5c5c5c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5" marker-end="url(#a5c5c5c)"/>
+<text x="513.5" y="65.1" font-size="17" text-anchor="start" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve" font-style="italic">more often AND fewer failures:</text>
+<text x="513.5" y="87.2" font-size="17" text-anchor="start" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve" font-style="italic">small changes are easier to check and undo</text>
+<text x="860.0" y="30.0" font-size="14" text-anchor="end" dominant-baseline="central" fill="#5c5c5c" xml:space="preserve" font-style="italic">schematic, after the DORA reports</text>
+</g>
+</svg>

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 290" width="920" height="290" role="img" aria-labelledby="t d">
+<title id="t">A deployment, step by step</title>
+<desc id="d">The pipeline tells the platform to run the new image tag, waits until it is ready and runs the smoke test. If all passes the new version stays; if any step fails, the previous SHA tag is deployed again.</desc>
+<defs><marker id="a008a17" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#008a17"/></marker><marker id="ad62f30" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d62f30"/></marker></defs>
+<rect width="920" height="290" fill="#ffffff"/>
+<g font-family="'Source Sans Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+<rect x="10.0" y="40.0" width="170.0" height="80.0" rx="8" fill="#e3effc" stroke="#257de0" stroke-width="1.5"/>
+<text x="95.0" y="67.7" font-size="19" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">run new</text>
+<text x="95.0" y="92.4" font-size="19" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">image tag</text>
+<line x1="95.0" y1="124.0" x2="95.0" y2="196.0" stroke="#d62f30" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#ad62f30)"/>
+<rect x="230.0" y="40.0" width="170.0" height="80.0" rx="8" fill="#e3effc" stroke="#257de0" stroke-width="1.5"/>
+<text x="315.0" y="67.7" font-size="19" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">wait until</text>
+<text x="315.0" y="92.4" font-size="19" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">ready</text>
+<line x1="174.0" y1="80.0" x2="226.0" y2="80.0" stroke="#008a17" stroke-width="2" stroke-linecap="round" marker-end="url(#a008a17)"/>
+<line x1="315.0" y1="124.0" x2="315.0" y2="196.0" stroke="#d62f30" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#ad62f30)"/>
+<rect x="450.0" y="40.0" width="170.0" height="80.0" rx="8" fill="#e3effc" stroke="#257de0" stroke-width="1.5"/>
+<text x="535.0" y="67.7" font-size="19" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">smoke</text>
+<text x="535.0" y="92.4" font-size="19" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve">test</text>
+<line x1="394.0" y1="80.0" x2="446.0" y2="80.0" stroke="#008a17" stroke-width="2" stroke-linecap="round" marker-end="url(#a008a17)"/>
+<line x1="535.0" y1="124.0" x2="535.0" y2="196.0" stroke="#d62f30" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#ad62f30)"/>
+<rect x="700.0" y="40.0" width="200.0" height="80.0" rx="8" fill="#e2f3e5" stroke="#008a17" stroke-width="1.5"/>
+<text x="800.0" y="67.7" font-size="19" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="600">new version</text>
+<text x="800.0" y="92.4" font-size="19" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="600">stays</text>
+<line x1="624.0" y1="80.0" x2="696.0" y2="80.0" stroke="#008a17" stroke-width="2" stroke-linecap="round" marker-end="url(#a008a17)"/>
+<rect x="10.0" y="200.0" width="610.0" height="70.0" rx="8" fill="#fbe3e3" stroke="#d62f30" stroke-width="1.5"/>
+<text x="315.0" y="235.0" font-size="19" text-anchor="middle" dominant-baseline="central" fill="#1f1f1f" xml:space="preserve" font-weight="600">roll back: deploy the previous SHA tag again</text>
+<text x="380.0" y="160.0" font-size="16" text-anchor="middle" dominant-baseline="central" fill="#d62f30" xml:space="preserve" font-style="italic">any failure</text>
+</g>
+</svg>
