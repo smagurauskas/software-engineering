@@ -34,9 +34,10 @@ public class ContextLifetimeDemo(DatabaseFixture database)
         using var shared = database.CreateContext();
         var cancellation = TestContext.Current.CancellationToken;
 
-        // Depending on timing either EF or the database driver notices the second query
-        var error = await Assert.ThrowsAnyAsync<Exception>(() =>
-            Task.WhenAll(shared.Users.ToListAsync(cancellation), shared.Games.ToListAsync(cancellation)));
+        // The first request's query is slow (pg_sleep), so it is still running when the second one starts
+        var firstRequest = shared.Database.ExecuteSqlRawAsync("SELECT pg_sleep(1)", cancellation);
+        var error = await Assert.ThrowsAnyAsync<Exception>(() => shared.Users.ToListAsync(cancellation));
+        await firstRequest;
 
         Report.WriteLine(error.Message);
     }

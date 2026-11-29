@@ -701,8 +701,9 @@ A context is also not thread-safe. Registered as a singleton, it would be used b
 ```
 
 ```
-A command is already in progress: SELECT u.id, u.email, u.experience
-FROM users AS u
+A second operation was started on this context instance before a previous operation
+completed. This is usually caused by different threads concurrently using the same
+instance of DbContext.
 ```
 
 ::: {.content-visible unless-format="revealjs"}

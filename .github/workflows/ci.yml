@@ -156,7 +156,8 @@ jobs:
           dotnet reportgenerator -reports:"**/coverage.cobertura.xml" -targetdir:coverage -reporttypes:MarkdownSummaryGithub
           cat coverage/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
       - name: Build the image, start it and check that it starts up
-        run: ./smoke-test.sh
+        # bash explicitly: works even if the executable bit gets lost (e.g. committed from Windows)
+        run: bash ./smoke-test.sh
       # What a Mac does when it builds for an amd64 server, and the other way around
       - name: Build the image for the other CPU architecture
         run: docker build --platform ${{ matrix.runner == 'ubuntu-latest' && 'linux/arm64' || 'linux/amd64' }} .
