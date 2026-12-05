@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="WordGame.Api/WordGame.Api.csproj" />
+  <Project Path="WordGame.Api.Tests/WordGame.Api.Tests.csproj" />
+</Solution>

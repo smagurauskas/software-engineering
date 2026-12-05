@@ -1,0 +1,18 @@
+# #region alerts
+groups:
+  - name: wordgame-api
+    rules:
+      # Alert on what users notice (failing requests), not on every possible cause
+      - alert: HighErrorRate
+        expr: |
+          sum(rate(http_server_request_duration_seconds_count{service_name="wordgame-api", http_response_status_code=~"5.."}[1m]))
+            /
+          sum(rate(http_server_request_duration_seconds_count{service_name="wordgame-api"}[1m]))
+            > 0.05
+        # Must hold for a while: a single failed request does not wake anybody up
+        for: 30s
+        labels:
+          severity: page
+        annotations:
+          summary: More than 5% of the requests to the word game API fail
+# #endregion alerts

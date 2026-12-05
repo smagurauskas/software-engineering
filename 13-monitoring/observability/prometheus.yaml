@@ -1,0 +1,15 @@
+# #region prometheus
+global:
+  # How often the alert rules are evaluated
+  evaluation_interval: 5s
+
+# The metrics are pushed by the collector (--web.enable-otlp-receiver), so nothing is scraped.
+# These resource attributes become labels of every metric, so dashboards can filter by them.
+otlp:
+  promote_resource_attributes:
+    - service.name
+    - deployment.environment.name
+
+rule_files:
+  - /etc/prometheus/alerts.yaml
+# #endregion prometheus

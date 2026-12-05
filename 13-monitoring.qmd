@@ -1,342 +1,628 @@
 ---
 title: "Monitoring"
-verify: none # no executable cells
+subtitle: "See what the deployed service does"
+verify: none # the demo lives in 13-monitoring/ and is tested, started and checked by CI
 ---
 
-Monitoring is the process of observing application behavior to ensure reliable operation.
+**Monitoring** is collecting, processing and showing data about a running system, so that it can be seen how well it works - and so that a human is told when something is wrong:
 
-Logging is the process of storing information for monitoring, debugging or analysis purposes.
-
-## Logging
-
-Logging is done by writing log statements when the program is being executed. Logs are not intended to influence the behavior of application, but rather to help understand what is happening for the observers.
-
-```csharp
-_logger.LogInformation("We are hereeeee");
+```{mermaid}
+flowchart LR
+    A1[Application] -->|telemetry| C[Collector]
+    A2[Application] -->|telemetry| C
+    C --> S[(Storage)]
+    S --> D[Dashboards]
+    S --> AL[Alerts]
+    D --> E((Engineer))
+    AL -->|notifies| E
 ```
 
-### Log severity
+# Why monitor
 
-Logs are usually divided into different severity levels:
+## What monitoring is for
 
-1. Trace
-1. Debug
-1. Information
-1. Warning
-1. Error
+- **Alerting**: telling a human that something is broken, or soon will be.
+- **Debugging**: finding out why it is broken.
+- **Analysing trends**: how fast the number of users or the database grows, and when more capacity is needed.
+- **Comparing**: did the last deployment make things faster or slower, did errors start right after it?
 
 ::: {.content-visible unless-format="revealjs"}
-Log levels are intended to help engineers better filter information that is being produced. Each subsequent level goes up in severity. More severe levels can be interpreted as being more important.
+The DORA metrics of the previous lecture rely on monitoring too: "time to restore service" cannot be short if nobody notices that the service is down.
+:::
 
-For example if `Trace` levels logs are very verbose, where they can even be made to print information about each statements that is being executed. Such verbosity can be too much even for local debugging purposes, so the engineer can choose not to print or display `Trace` level logs.
+### Symptoms and causes
 
-Similarly we could say that `Error` logs are so important and mean such extraordinary situations, that some engineer should be automatically notified when this happens. This report would be an example of alert.
+Users notice **symptoms**: the game does not load, or loads slowly. Each symptom has many possible **causes**:
+
+| Symptom (what) | Possible causes (why) |
+|---|---|
+| Requests fail with 500 | the database is down, a bad deployment, the disk is full |
+| Requests are slow | a missing index, too little CPU, a slow dependency |
+| Nobody can log in | an expired certificate, a misconfigured identity provider |
+
+Humans are alerted on symptoms: they matter to users and are few. Causes are what the dashboards and logs help to find.
+
+### The four golden signals
+
+If only four things can be measured about a service that serves requests, these are the ones:
+
+- **Latency**: how long requests take - separately for successful and failed ones, since a fast error is not a fast success.
+- **Traffic**: how many requests are made, e.g. requests per second.
+- **Errors**: how many requests fail, as a rate or as a share of all requests.
+- **Saturation**: how "full" the service is - the resource that runs out first: memory, CPU, database connections.
+
+Source: [Google SRE book, chapter 6: Monitoring distributed systems](https://sre.google/sre-book/monitoring-distributed-systems/).
+
+::: {.content-visible unless-format="revealjs"}
+Similar checklists are RED (Rate, Errors, Duration) for services and USE (Utilization, Saturation, Errors) for resources like CPUs and disks.
+:::
+
+### Monitoring and observability
+
+- **Monitoring** answers questions that were known in advance: "what is the error rate?", "is the disk full?".
+- **Observability** is how well questions that were *not* known in advance can be answered from the data the system produces: "why do only the users of one country get errors since 14:05?"
+
+A system is made observable by producing data that is detailed enough, and connected: a failed request can be followed from its log line to every step it took.
+
+Source: Charity Majors, Liz Fong-Jones, George Miranda: *Observability Engineering* (O'Reilly, 2022), chapter 1.
+
+# Telemetry: logs, metrics and traces
+
+The data a running application produces about itself is called **telemetry**. It comes in three main forms, the **signals**: logs, metrics and traces.
+
+***
+
+| Signal | What it is | Answers | Cost |
+|---|---|---|---|
+| **Logs** | Records of single events, with details | What exactly happened, in this request? | Grows with traffic |
+| **Metrics** | Numbers, aggregated over time | How much, how often, how fast - overall? | Fixed, small |
+| **Traces** | The path of one request through the system | Where did this request spend its time? | Grows with traffic, usually sampled |
+
+They answer different questions, and are the most useful when they are connected.
+
+## Logs
+
+A log is a record of an event that happened in the program, written as it runs. Logs are not intended to influence the behavior of the application, but to help the people observing it understand what is happening.
+
+```csharp
+logger.LogInformation("Started a game with {WordCount} words", words.Count);
+```
+
+### Log levels
+
+Each log record has a **level** (severity), so they can be filtered by importance:
+
+| Level | Used for | Example |
+|---|---|---|
+| `Trace` | The finest details, while debugging | Every SQL parameter |
+| `Debug` | Details useful while developing | A cache miss |
+| `Information` | The normal flow | A game started |
+| `Warning` | Unexpected, but the request succeeded | Fewer words than requested |
+| `Error` | The current operation failed | A request failed |
+| `Critical` | The whole application fails | Out of disk space |
+
+: {tbl-colwidths="[20,45,35]"}
+
+::: {.content-visible unless-format="revealjs"}
+Each level is more severe than the previous one. In production usually `Information` and higher are kept: `Trace` and `Debug` would produce too much data to store and read.
 :::
 
 ### Logging in ASP.NET
 
-ASP.NET generic host comes prepared with a console logger provider. To access this logger, you simply need to inject it into your class:
+ASP.NET writes logs to the console out of the box. To write logs, `ILogger<T>` is injected, where `T` is the class that writes them - it becomes the **category** of the logs:
 
 ```csharp
-public class MyClass
+public class MyClass(ILogger<MyClass> logger)
 {
-    private readonly ILogger _logger;
-
-    public MyClass(ILogger<MyClass> logger)
+    public void DoWork()
     {
-        _logger = logger;
+        logger.LogDebug("Debug");
+        logger.LogInformation("Information");
+        logger.LogError(exception, "Something failed");
     }
 }
 ```
 
-Note that `ILogger<>` must be injected in it's generic form, there the generic type matches the type into which you are injecting it.
+### Structured logging
+
+An interpolated string turns a log record into plain text; the values in it are lost:
+
+```csharp
+// Bad: the result is the string "Started a game with 5 words"
+logger.LogInformation($"Started a game with {words.Count} words");
+```
+
+A **message template** keeps each value as a separate field of the record:
+
+```csharp
+// Good: the message, plus the field WordCount = 5
+logger.LogInformation("Started a game with {WordCount} words", words.Count);
+```
+
+So logs can be filtered and counted by those fields: "all games that started with fewer than 3 words".
+
+### What not to log
+
+- **Secrets**: passwords, tokens, connection strings. Logs are read by many people and kept for weeks.
+- **Personal data**: names, emails, IP addresses are protected by law (GDPR) - in logs too.
+- **Everything**: every log line costs money to send, store and search. A log line per request is usually fine, one per loop iteration is not.
+
+::: {.callout-warning}
+The configuration debug view of the previous lecture prints all values, including secrets - it must never end up in logs.
+:::
+
+## Metrics
+
+A metric is a **number measured over time**, e.g. the number of requests served so far. Metrics are aggregated in the application before they are sent: a million requests are still only a few numbers per minute.
+
+Three kinds of instruments record them:
+
+| Instrument | What it records | Example from the demo |
+|---|---|---|
+| **Counter** | A value that only goes up | `wordgame.games.started` |
+| **Gauge** (up-down counter) | A value at a moment, can go up and down | `http.server.active_requests` |
+| **Histogram** | The distribution of values | `http.server.request.duration` |
+
+### Built-in metrics
+
+.NET libraries already record the most important metrics; they only need to be collected:
+
+- **ASP.NET Core**: request count and duration by route, method and status code, active requests.
+- **.NET runtime**: memory, garbage collections, thread pool, exceptions.
+- **Npgsql**: database connections in use, command duration, failed commands.
+
+These cover the golden signals of most web APIs, without writing a line of measuring code.
+
+### Custom metrics
+
+What matters for the business is not built in. Instruments are created from a `Meter`:
+
+```{.csharp include="13-monitoring/WordGame.Api/Games.cs" region="metrics"}
+```
 
 ***
 
-`ILogger` has methods for all severities and overloads for most common scenarios:
+And recorded where it happens:
 
-```csharp
-_logger.LogDebug("Debug");
-_logger.LogInformation("Information");
-_logger.LogWarning("Warning");
+```{.csharp include="13-monitoring/WordGame.Api/Games.cs" region="endpoint"}
 ```
 
-Severity can also be passed as an argument:
+### Labels and cardinality
 
-```csharp
-_logger.Log(LogLevel.Information, "Information");
+Measurements can have **labels** (attributes), e.g. the route and the status code of a request. Every **combination** of label values is a separate time series that is stored:
+
+- `http_route` × `status_code`: a few routes × a few codes = tens of series. Fine.
+- `user_id`: one series per user - millions. The monitoring system slows down or fails, and the bill grows.
+
+Labels have a small, fixed set of values. Details of single events (user ids, request ids) belong in logs and traces.
+
+### Averages hide the worst
+
+10 requests take 10 ms, 1 request takes 2 seconds: the average is 190 ms - which no request took.
+
+Histograms keep the distribution, so **percentiles** can be computed from them:
+
+- **p50** (median): half of the requests were faster than this.
+- **p95**, **p99**: 95% / 99% of the requests were faster than this. The rest are the users who are having the worst time.
+
+::: {.content-visible unless-format="revealjs"}
+A service with many requests per page view makes this worse: if a page makes 20 requests, most page views include at least one request slower than p95.
+:::
+
+## Traces
+
+A **trace** follows one request through the system. It is a tree of **spans**: each span is one operation with its start, duration and details, and the span that caused it as its parent.
+
+A trace of the demo, stored in Tempo and shown in Grafana (Explore):
+
+![](assets/13-monitoring/trace.png){.diagram fig-alt="A trace of the demo in Grafana: the span GET /api/games/new of the wordgame-api service took 0.92 ms; the postgresql span under it, the database query, took 0.42 ms of that." fig-align="center"}
+
+The trace shows where the time went: in the application itself, or waiting for the database. Each span has attributes too, e.g. the SQL text of the query (`db.query.text`), and which database it ran on - without the password.
+
+### Following a request across services
+
+When a request calls another service, the trace id is sent along in a header (W3C Trace Context):
+
+```text
+traceparent: 00-4ecb33c5ba0d80ebafe34cdd863688fe-96264a8eeaca707c-01
+             │  │                                │                └ flags: 01 = sampled
+             │  │                                └ parent span id
+             │  └ trace id
+             └ version
 ```
 
-Overload to pass an exception for an error log:
+The other service continues the same trace, so one trace shows the request in every service it went through.
 
-```csharp
-_logger.LogError(new Exception(), "Exception happened");
-```
+# OpenTelemetry
 
-## Monitoring tools
+**OpenTelemetry** is an open standard for producing and sending telemetry, supported by every major monitoring tool:
 
-One of the things that enable monitoring are tools that allow to collect, visualize and act upon metrics provided by the program.
+- an **API and SDK** for every major language, collecting logs, metrics and traces,
+- **OTLP**, one protocol for sending all three signals,
+- the **Collector**, a program that receives telemetry, processes it and forwards it.
 
-### Metrics
+The application is instrumented once; where the telemetry ends up - Prometheus, Grafana Cloud, Datadog, Azure Monitor - is configuration.
 
-- Counter: value that only goes up.
-- Gauge: momentary value.
-- Histogram: event type value that might be statistically significant.
+## Instrumenting the API
 
-## Monitoring example with Grafana
-
-This example will show sample setup for using Grafana for logs, dashboards and alerting together with ASP.NET.
-
-```{mermaid}
-graph TD
-    A[ASP.NET Application] -->|Telemetry Data| B[OpenTelemetry .NET SDK]
-    B -->|Exports Metrics| C[OpenTelemetry Collector]
-    C -->|Scraped Metrics| D[Prometheus]
-    C -->|Logs| G[Loki]
-    G --> E
-    D -->|Serves Data| E[Grafana]
-    E -->|Visualizes Data| F[Dashboards]
-
-    subgraph Observability Pipeline
-        B
-        C
-        D
-        E
-        G
-    end
-```
-
-### Setting up Grafana, Loki and Prometheus
-
-In the following example, the tools will be responsible for:
-- `prometheus` will pull metrics from our API and serve to to `grafana`
-- API will serve logs to `loki` and `grafana` will be able to take logs from it
-- `grafana` itself will be used to visualize metrics and logs via dashboard
-
-To start it all up use the following `docker-compose` file:
-
-```yml
-# file: docker-compose.monitoring.yml
-version: "3.8"
-
-services:
-  loki:
-    image: grafana/loki:latest
-    container_name: loki
-    ports:
-      - "3100:3100"
-    command: -config.file=/etc/loki/local-config.yaml
-    networks:
-      - monitoring
-
-  prometheus:
-    image: prom/prometheus
-    container_name: prometheus
-    ports:
-      - "9090:9090"
-    volumes:
-      - ./prometheus.yml:/etc/prometheus/prometheus.yml
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
-    networks:
-      - monitoring
-
-  grafana:
-    image: grafana/grafana
-    container_name: grafana
-    ports:
-      - "3010:3000"
-    environment:
-      - GF_SECURITY_ADMIN_USER=admin
-      - GF_SECURITY_ADMIN_PASSWORD=admin
-    depends_on:
-      - prometheus
-      - loki
-    networks:
-      - monitoring
-
-networks:
-  monitoring:
-    driver: bridge
-```
-
-The `docker-compose.monitoring.yml` references `prometheus.yml`, use the template below, except note the following (!): `prometheus` will need to reach the API running on host machine, so replace the `targets` address of `host.docker.internal` with one of the addresses you get from `hostname -i` (applies on Linux).
-
-```yml
-# file: prometheus.yml
-global:
-  scrape_interval: 5s
-
-scrape_configs:
-  - job_name: "dotnet-app"
-    metrics_path: /metrics
-    static_configs:
-      - targets: ["host.docker.internal:5000"] # adjust for API port running on host
-```
-
-Start it via:
-```bash
-docker-compose -f docker-compose.monitoring.yml up -d
-```
-
-Verify that it is running:
-- Go to `http://localhost:3010` and `grafana` should open up. Use `admin/admin` to login.
-- Go to `http://localhost:9090` and `prometheus` interface should open up.
-
-For reference to be used later on:
-- `loki` address to use in API running on host: `http://localhost:3100`
-- `extra_hosts: host.docker.internal:host-gateway` is Linux specific bit to allow `prometheus` to reach an API running on host machine
-- Data sources to use in `grafana`:
-    - Prometheus: `http://prometheus:9090`
-    - Loki: `http://loki:3100`
-
-### Logging sink to `loki`
-
-Next, prepare some boilerplate code which would allow to sink the logs from the asp.net to Grafana later on.
-
-Add Nuget packages:
-
-```
-dotnet add package Serilog.AspNetCore
-dotnet add package Serilog.Sinks.Grafana.Loki
-```
-
-Update the `Program.cs`:
-
-```csharp
-Log.Logger = new LoggerConfiguration()
-    .WriteTo.Console()
-    .WriteTo.GrafanaLoki(
-        "http://localhost:3100", // Loki endpoint, depends on how docker ports will be mapped
-        labels: new List<LokiLabel>
-        {
-            new LokiLabel { Key = "app", Value = "my-api-name" },
-        }
-    )
-    .CreateLogger();
-
-builder.Logging.ClearProviders();
-builder.Host.UseSerilog();
-```
-
-Now logging could be done via static class:
-
-```csharp
-Log.Information("Hello");
-```
-
-When setting up `Serilog`, you can add the following lines, to reduce the chattines of existing `Microsoft` logs:
-
-```csharp
-.MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
-```
-
-### Providing metrics
-
-`OpenTelemetry` is a set packages that can be used to export metrics for monitoring tools in various format. There are alternative ways how this could be done.
-
-To start using it, add the following packages:
+The demo starts from the API of the previous lecture. Monitoring adds three packages:
 
 ```bash
-dotnet add package OpenTelemetry.Exporter.Prometheus.AspNetCore --prerelease
 dotnet add package OpenTelemetry.Extensions.Hosting
+dotnet add package OpenTelemetry.Exporter.OpenTelemetryProtocol
 dotnet add package OpenTelemetry.Instrumentation.AspNetCore
 ```
 
-`prometheus` will need to call the service that is running on your host, so depending on the OS, some configuration will be needed to accomodate that.
+***
 
-Start by adding:
-```csharp
-builder.WebHost.UseUrls("http://0.0.0.0:5000");
+And one block in `Program.cs`:
+
+```{.csharp include="13-monitoring/WordGame.Api/Program.cs" region="telemetry"}
 ```
 
-Usage of `0.0.0.0` ensures that it binds to all addresses, meaning that it will resonding, regardless of what address was used to route the request.
+## Configured like any other setting
 
-On top of that make sure that places like `launchSettings.json` or `launch.json` does not override environment variable `ASPNETCORE_URLS`. Update the variable to use host `0.0.0.0` if needed as well.
+Where to send telemetry differs per deployment, so it is configuration. OpenTelemetry defines standard environment variables for it, understood by the SDKs of all languages:
 
-In the API project register the OpenTelemetry services to the DI and add the middlewares:
-
-Dependency injection:
-
-```csharp
-builder
-    .Services.AddOpenTelemetry()
-    .WithMetrics(metrics =>
-    {
-        metrics.AddPrometheusExporter().AddAspNetCoreInstrumentation();
-        metrics.SetResourceBuilder(ResourceBuilder.CreateDefault().AddService("dotnet-app"));
-    });
+```{.yaml include="13-monitoring/compose.yaml" region="app"}
 ```
 
-Middlewares:
+::: {.content-visible unless-format="revealjs"}
+Without `OTEL_EXPORTER_OTLP_ENDPOINT` nothing is sent: the tests start the application without it, exactly as in the previous lecture.
+:::
 
-```csharp
-// This by default will start exposing metrics at /metrics endpoint.
-app.MapPrometheusScrapingEndpoint();
+# The local monitoring stack
+
+## OTEL and OTLP
+
+- **OTEL** is the short name of OpenTelemetry, e.g. the prefix of its standard environment variables: `OTEL_SERVICE_NAME`, `OTEL_EXPORTER_OTLP_ENDPOINT`.
+- **OTLP** (OpenTelemetry Protocol) is how telemetry is sent: logs, metrics and traces, encoded with Protocol Buffers, over gRPC (port 4317) or HTTP (port 4318).
+
+In the demo every hop speaks OTLP: the API sends it to the collector, and the collector to Prometheus, Loki and Tempo. A storage that accepts OTLP can be replaced by another one without changing the application.
+
+## What runs where
+
+Everything runs locally with compose, next to the API and its database:
+
+```{mermaid}
+flowchart LR
+    L[load] -->|requests| API[api :8080]
+    API --> DB[(db)]
+    API -->|OTLP| C[otel-collector]
+    C -->|metrics| P[prometheus :9090]
+    C -->|logs| LK[loki]
+    C -->|traces| T[tempo]
+    G[grafana :3000] --> P
+    G --> LK
+    G --> T
+    U((Browser)) --> G
 ```
 
-Once this is done, if you were to go to `http://localhost:5000/metrics` (assuming you are running on port 5000), you should be able to see some textual output with ASP.NET instrumentation metrics.
+***
 
-If using Linux, then you can check the host addresses using `hostname -i`. Take the first address from that list and verify that you can reach metrics endpoint using it like `http://192.168.x.x:5000/metrics`.
+| Service | Role |
+|---|---|
+| `load` | Plays a game every half second, so there is something to see |
+| `otel-collector` | Receives all telemetry of the API, sends each signal to its storage |
+| `prometheus` | Stores metrics, evaluates the alert rules |
+| `loki` | Stores logs |
+| `tempo` | Stores traces |
+| `grafana` | Dashboards; one place to query metrics, logs and traces |
 
-### Creating custom metrics in dotnet
+All of them are open source and can run in production too.
 
-#### Tracking the error rate
+### Push and pull
 
-Create `InstrumentationSource` class:
-```csharp
-public sealed class InstrumentationSource : IDisposable
-{
-    public const string ActivitySourceName = "API";
-    public const string MeterName = "API";
-    private readonly Meter meter;
+Metrics get to the storage in one of two ways:
 
-    public InstrumentationSource()
-    {
-        string? version = typeof(InstrumentationSource).Assembly.GetName().Version?.ToString();
-        ActivitySource = new ActivitySource(ActivitySourceName, version);
-        meter = new Meter(MeterName, version);
-        GameCounter = this.meter.CreateCounter<long>("games")
-    }
+- **Pull**: the storage asks every application for its current values (Prometheus "scrapes" a `/metrics` endpoint every few seconds). The storage knows what it expects, so a missing application is noticed.
+- **Push**: the application sends its values. Works for short-lived jobs and through firewalls, and needs only one address configured in the application.
 
-    public ActivitySource ActivitySource { get; }
+In the demo the API pushes OTLP to the collector, and the collector pushes it to Prometheus. Applications that expose `/metrics` are scraped by Prometheus directly.
 
-    public Counter<long> GameCounter { get; }
+## The collector
 
-    public void Dispose()
-    {
-        ActivitySource.Dispose();
-        meter.Dispose();
-    }
-}
+One endpoint for the application; one pipeline per signal:
+
+```{.yaml include="13-monitoring/observability/otel-collector.yaml" region="pipelines"}
 ```
 
-Add the meter:
-```csharp
-builder
-    .Services.AddOpenTelemetry()
-    .WithMetrics(configure =>
-    {
-        configure
-            .AddMeter(InstrumentationSource.MeterName)
-            .SetExemplarFilter(ExemplarFilterType.TraceBased)
-            .AddRuntimeInstrumentation()
-            .AddHttpClientInstrumentation()
-            .AddAspNetCoreInstrumentation();
-    })
+::: {.content-visible unless-format="revealjs"}
+The collector is also the place to filter, sample, enrich (e.g. add the cluster name) and remove sensitive data, before anything leaves the network. Changing the storage changes this file, not the application.
+:::
+
+## Prometheus
+
+```{.yaml include="13-monitoring/observability/prometheus.yaml" region="prometheus"}
 ```
 
-Configure `InstrumentationSource` for DI injection:
+OTLP names are converted to Prometheus names: `http.server.request.duration` in seconds becomes `http_server_request_duration_seconds`, a counter gets the `_total` suffix.
 
-```csharp
-builder.Services.AddSingleton<InstrumentationSource>();
+## Grafana: configured with files
+
+Data sources and dashboards could be created by clicking in Grafana's UI. Then they live only in its database:
+
+- `docker compose down -v` deletes them,
+- nobody reviews a change to them,
+- a second environment needs the same clicks again.
+
+Instead, they are **provisioned** from files in the repository - the hermetic configuration of the previous lecture, applied to the monitoring itself.
+
+***
+
+```{.yaml include="13-monitoring/observability/grafana/datasources.yaml" region="datasources"}
 ```
 
-Whenever you want to increase the counter, inject the `InstrumentationSource` class and:
-```csharp
-_instrumentationSource.GameCounter.Add(1);
+***
+
+The dashboard is a JSON file, loaded at startup (`observability/grafana/dashboards/wordgame-api.json`). It is easiest to build it in the UI, then export it as JSON (the dashboard's Export menu) and commit the file.
+
+```{.yaml include="13-monitoring/compose.yaml" region="grafana"}
 ```
 
-## Further reading
+::: {.callout-warning}
+Anonymous admin access is for a local demo only. A shared Grafana has real users, and its admin password is a secret.
+:::
 
-- https://sre.google/workbook/monitoring/
+# Dashboards
+
+## What goes on a dashboard
+
+![](assets/13-monitoring/dashboard.png){.diagram fig-alt="The word game API dashboard in Grafana. The top row has four numbers: requests per second, error share, p95 latency, games started per minute. Below are graphs of requests by route and status, latency percentiles, games started and memory, then the logs and the alert states." fig-align="center"}
+
+***
+
+- The **golden signals** first, at the top: is everything all right? Answered in seconds.
+- **Details** below them: by route, by status, the resources.
+- **Logs** at the bottom, for the moment something looks wrong.
+- Few dashboards, each answering a question someone actually asks. A hundred graphs nobody looks at hide the one that matters.
+
+## PromQL: the queries behind the graphs
+
+Requests per second, averaged over the last minute:
+
+```promql
+sum(rate(http_server_request_duration_seconds_count{service_name="wordgame-api"}[1m]))
+```
+
+- `rate(...[1m])` - how fast a counter grew per second, over the last minute.
+- `sum(...)` - added up over all label combinations (routes, status codes, instances).
+
+***
+
+The share of failed requests:
+
+```promql
+sum(rate(http_server_request_duration_seconds_count{http_response_status_code=~"5.."}[1m]))
+  /
+sum(rate(http_server_request_duration_seconds_count[1m]))
+```
+
+The 95th percentile of the latency, from the histogram's buckets:
+
+```promql
+histogram_quantile(0.95, sum by (le) (rate(http_server_request_duration_seconds_bucket[1m])))
+```
+
+## LogQL: querying logs
+
+Loki stores logs by a few labels, and searches their text when queried:
+
+```logql
+{service_name="wordgame-api"}                          # all logs of the API
+{service_name="wordgame-api"} |= "exception"           # containing a text
+{service_name="wordgame-api"} | severity_text="Error"  # by a field
+```
+
+Logs can be turned into metrics too - errors per minute, by category:
+
+```logql
+sum by (scope_name) (count_over_time({service_name="wordgame-api"} | severity_text="Error" [1m]))
+```
+
+# Alerting
+
+## Good alerts
+
+An alert interrupts a human, possibly at 3 AM. So every alert should be:
+
+- **Actionable**: someone has to do something now. If the answer is "wait and see", it is not an alert.
+- **About symptoms**: what users notice - failing or slow requests - not every possible cause.
+- **Lasting**: one failed request is not an incident; 5% of the requests failing for a minute is.
+
+Alerts that fire too often and need nothing are ignored - and then so is the real one. This is called **alert fatigue**.
+
+### Service level objectives
+
+What "too many errors" means is agreed in advance as a **service level objective** (SLO):
+
+- **SLI** (indicator): what is measured, e.g. the share of successful requests.
+- **SLO** (objective): the target, e.g. 99.9% of the requests in 30 days succeed.
+- **Error budget**: what the SLO allows to fail - 0.1%, about 43 minutes of full outage in 30 days.
+
+When the budget is used up faster than expected, a human is alerted. While budget is left, the team may take risks, e.g. deploy more often.
+
+## The demo's alert rule
+
+Evaluated by Prometheus every 5 seconds:
+
+```{.yaml include="13-monitoring/observability/alerts.yaml" region="alerts"}
+```
+
+***
+
+An alert rule goes through three states:
+
+```{mermaid}
+stateDiagram-v2
+    direction LR
+    Inactive --> Pending: condition true
+    Pending --> Inactive: condition false
+    Pending --> Firing: true for 30s
+    Firing --> Inactive: condition false
+```
+
+Prometheus only evaluates the rules. Sending the notification - to Slack, e-mail, a phone - is done by **Alertmanager** (or Grafana's alerting): it groups related alerts into one message, routes them to the team on call, and lets them be silenced during planned work.
+
+# Demo
+
+## Starting the stack
+
+```bash
+cd 13-monitoring
+docker compose up --build --wait
+```
+
+| Address | What |
+|---|---|
+| <http://localhost:3000> | Grafana → Dashboards → Word game API |
+| <http://localhost:9090> | Prometheus: metrics, Alerts tab |
+| <http://localhost:8080> | The word game: a minimal frontend of the API |
+
+The `load` service plays games in the background, so the graphs start moving within a few seconds.
+
+## 1. Normal operation
+
+On the dashboard:
+
+- **Requests**: about 2 per second - the `load` service.
+- **Errors**: 0%.
+- **Latency p95**: a few milliseconds.
+- **Logs**: "Started a game with 5 words", one per request.
+
+In Grafana → Explore → Prometheus, the metric names come up as they are typed: `http_server_`, `dotnet_`, `db_client_`, `wordgame_`.
+
+***
+
+To see your own clicks, the background load is stopped:
+
+```bash
+docker compose stop load
+```
+
+Then, in the word game at <http://localhost:8080>, **New game** or **10 games** is clicked: within about 5 seconds (the export interval), the dashboard's **Requests** and **Games started** go up, and a log line appears per game.
+
+## 2. From a log line to its trace
+
+In Grafana → Explore → Loki:
+
+```logql
+{service_name="wordgame-api"} |= "Started a game"
+```
+
+A log line, when opened, shows its fields (`WordCount`, `scope_name`, `trace_id`), and under **Links** the **Trace → Tempo** button, which opens the trace of that request next to it:
+
+- `GET /api/games/new` - the whole request,
+- `postgresql` under it - the query; opened, it shows its SQL text (`db.query.text`).
+
+## 3. Break the database
+
+```bash
+docker compose start load   # steady traffic again, so the error rate is clear
+docker compose stop db
+```
+
+Clicking **New game** now fails with HTTP 500, and the dashboard shows the outage on every golden signal:
+
+![](assets/13-monitoring/dashboard-outage.png){.diagram fig-alt="The same dashboard while the database is stopped: errors at 100% in red, p95 latency of about 5 seconds, requests per second down to 0.2, games started down to zero. The logs show an error with an Npgsql exception: name or service not known. The alert state is pending, then firing." fig-align="center"}
+
+***
+
+What happened:
+
+- **Errors** jump to 100%, the graph by status shows `500` instead of `200`.
+- **Latency** grows to seconds: the API keeps trying to find the host `db`, which no longer exists.
+- **Traffic** drops: the load generator waits for each slow response before sending the next one.
+- **Logs**: an error with the exception, "Name or service not known".
+- **Alerts**: `HighErrorRate` is pending, and firing 30 seconds later (Prometheus → Alerts).
+
+***
+
+The health checks of the previous lecture behave as designed:
+
+```bash
+curl -i localhost:8080/health/live    # 200: the process is fine, do not restart it
+curl -i localhost:8080/health/ready   # 503: do not send it traffic
+```
+
+The readiness check would take the instance out of the load balancer; monitoring tells a human that something is wrong, and shows where to look.
+
+## 4. Recover
+
+```bash
+docker compose start db
+```
+
+- Errors return to 0% and latency to milliseconds; the alert goes back to inactive.
+- The graph keeps the outage: how long it lasted and when it started, for the post-mortem.
+
+## 5. Change the configuration, not the code
+
+The demo seeds 7 words. The words per game are raised to 10, without rebuilding the image:
+
+```bash
+WORDS_PER_GAME=10 docker compose up -d api                    # bash
+$env:WORDS_PER_GAME=10; docker compose up -d api              # PowerShell
+```
+
+The warnings show up in the logs, with their fields:
+
+```logql
+{service_name="wordgame-api"} | severity_text="Warning"
+```
+
+> A game needs 10 words, but only 7 are available
+
+## Cleaning up
+
+```bash
+docker compose down -v   # stop everything, delete the database and all telemetry
+```
+
+::: {.content-visible unless-format="revealjs"}
+A configuration file mounted into a container (e.g. `alerts.yaml`) is read when the container starts. After changing one, the container is restarted: `docker compose restart prometheus`.
+:::
+
+# Testing the monitoring
+
+## Metrics are tested like code
+
+Dashboards and alerts depend on metric names. A renamed metric breaks them **silently**: the graph shows "No data" and the alert never fires.
+
+`MetricCollector` (package `Microsoft.Extensions.Diagnostics.Testing`) listens to a meter in a test:
+
+```{.csharp include="13-monitoring/WordGame.Api.Tests/TelemetryTests.cs" region="metric-test"}
+```
+
+## Smoke testing the whole stack
+
+The previous lecture's smoke test checked that the API starts and answers. This one also checks that the monitoring works - including that the alert actually fires:
+
+```{.bash include="13-monitoring/smoke-test.sh" region="smoke"}
+```
+
+***
+
+Telemetry arrives in batches, seconds after the request, so each check is retried until it passes or times out:
+
+```{.bash include="13-monitoring/smoke-test.sh" region="eventually"}
+```
+
+***
+
+```{.bash include="13-monitoring/smoke-test.sh" region="checks"}
+```
+
+The smoke test runs in CI on every push, like the one of the previous lecture.
+
+# Further reading
+
+- SWEBOK, chapter 6: Software Engineering Operations.
+- [Google SRE book: Monitoring distributed systems](https://sre.google/sre-book/monitoring-distributed-systems/) - the four golden signals.
+- Charity Majors, Liz Fong-Jones, George Miranda: *Observability Engineering* (O'Reilly, 2022).
+- [Google SRE workbook: Monitoring](https://sre.google/workbook/monitoring/) and [Alerting on SLOs](https://sre.google/workbook/alerting-on-slos/).
+- [OpenTelemetry .NET](https://opentelemetry.io/docs/languages/dotnet/) and [the OTEL_* environment variables](https://opentelemetry.io/docs/specs/otel/configuration/sdk-environment-variables/).
+- [Built-in metrics of ASP.NET Core](https://learn.microsoft.com/en-us/aspnet/core/log-mon/metrics/built-in) and [creating metrics in .NET](https://learn.microsoft.com/en-us/dotnet/core/diagnostics/metrics-instrumentation).
+- [High-performance logging in .NET](https://learn.microsoft.com/en-us/dotnet/core/extensions/high-performance-logging).
+- [Prometheus: histograms and summaries](https://prometheus.io/docs/practices/histograms/) and [alerting rules](https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/).
+- [Grafana provisioning](https://grafana.com/docs/grafana/latest/administration/provisioning/) and [LogQL](https://grafana.com/docs/loki/latest/query/).

@@ -1,0 +1,111 @@
+# The API of lecture 12 with its database, plus a local monitoring stack:
+#   docker compose up --build --wait     build the image and start everything
+#   http://localhost:3000                Grafana: dashboards, logs, traces
+#   docker compose down -v               stop everything and delete the data
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: wordgame
+      POSTGRES_PASSWORD: devpassword
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d wordgame"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+  # #region app
+  api:
+    build: .
+    image: wordgame-api-monitoring
+    environment:
+      Database__ConnectionString: "Host=db;Database=wordgame;Username=postgres;Password=devpassword;Gss Encryption Mode=Disable"
+      # Changed in the demo without rebuilding: WORDS_PER_GAME=10 docker compose up -d api
+      Game__WordsPerGame: ${WORDS_PER_GAME:-5}
+      # Standard OpenTelemetry settings, understood by every OpenTelemetry SDK:
+      # the name of the service in all telemetry, and where to send it
+      OTEL_SERVICE_NAME: wordgame-api
+      OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=local
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317
+      # Export every 5 seconds instead of every 60, so the dashboards react quickly
+      OTEL_METRIC_EXPORT_INTERVAL: "5000"
+    ports:
+      - "${API_PORT:-8080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+      otel-collector:
+        condition: service_started
+  # #endregion app
+
+  # #region load
+  # Plays a game every half a second, so the dashboards have something to show
+  load:
+    image: curlimages/curl:8.17.0
+    entrypoint: ["sh", "-c", "while true; do curl -s -o /dev/null http://api:8080/api/games/new; sleep 0.5; done"]
+    depends_on: [api]
+  # #endregion load
+
+  # #region collector
+  # Receives all telemetry of the application and sends each signal where it is stored
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.166.0
+    command: ["--config=/etc/otelcol/config.yaml"]
+    volumes:
+      - ./observability/otel-collector.yaml:/etc/otelcol/config.yaml:ro
+  # #endregion collector
+
+  # #region backends
+  # Metrics
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yaml
+      # Lets the collector push metrics in the OpenTelemetry format
+      - --web.enable-otlp-receiver
+    volumes:
+      - ./observability/prometheus.yaml:/etc/prometheus/prometheus.yaml:ro
+      - ./observability/alerts.yaml:/etc/prometheus/alerts.yaml:ro
+    ports:
+      - "9090:9090"
+
+  # Logs
+  loki:
+    image: grafana/loki:3.7.11
+    command: ["-config.file=/etc/loki/local-config.yaml"]
+
+  # Traces
+  tempo:
+    image: grafana/tempo:2.10.10
+    command: ["-config.file=/etc/tempo/tempo.yaml"]
+    volumes:
+      - ./observability/tempo.yaml:/etc/tempo/tempo.yaml:ro
+  # #endregion backends
+
+  # #region grafana
+  # Dashboards, and one place to query metrics, logs and traces
+  grafana:
+    image: grafana/grafana:13.3.2
+    environment:
+      # Local demo only: everybody who opens it is an admin, without logging in
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      # Use the plugins of the pinned image, instead of downloading updates when it starts
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    volumes:
+      # Data sources and dashboards are configuration files, not clicks in the UI
+      - ./observability/grafana/datasources.yaml:/etc/grafana/provisioning/datasources/datasources.yaml:ro
+      - ./observability/grafana/dashboards.yaml:/etc/grafana/provisioning/dashboards/dashboards.yaml:ro
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "3000:3000"
+    depends_on: [prometheus, loki, tempo]
+  # #endregion grafana
+
+volumes:
+  db-data:

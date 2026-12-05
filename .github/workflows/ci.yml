@@ -161,3 +161,24 @@ jobs:
       # What a Mac does when it builds for an amd64 server, and the other way around
       - name: Build the image for the other CPU architecture
         run: docker build --platform ${{ matrix.runner == 'ubuntu-latest' && 'linux/arm64' || 'linux/amd64' }} .
+
+  # The monitoring lecture demo (13-monitoring/): the API of 12-deployment with OpenTelemetry,
+  # started with a local monitoring stack. The smoke test checks that metrics, logs and traces
+  # arrive, that Grafana is provisioned, and that the alert fires when the database stops.
+  monitoring-demo:
+    runs-on: ubuntu-latest
+    # Killed after 10 minutes instead of the default 6 hours, if anything hangs
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: 13-monitoring
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Test
+        run: dotnet test
+      - name: Start the API with the monitoring stack and check that the monitoring works
+        # bash explicitly: works even if the executable bit gets lost (e.g. committed from Windows)
+        run: bash ./smoke-test.sh

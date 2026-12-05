@@ -1,0 +1,17 @@
+# #region dockerignore
+# Not sent to the builder: build outputs of the host (which may even be for another OS),
+# local settings and anything that must not end up in an image
+**/bin/
+**/obj/
+**/TestResults/
+**/*.user
+**/.vs/
+**/.vscode/
+**/.idea/
+**/.DS_Store
+**/.env
+**/secrets.json
+.git
+# Test code is not part of the application
+WordGame.Api.Tests/
+# #endregion dockerignore

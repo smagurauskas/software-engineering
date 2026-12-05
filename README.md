@@ -16,7 +16,7 @@ markdown with a small amount of front matter).
 - Python 3 — runs the verification script (no packages needed)
 - A container engine (Docker Desktop, Podman Desktop, Rancher Desktop or Docker
   Engine) — only for the demos that use containers (`08-persistence/`,
-  `12-deployment/`)
+  `12-deployment/`, `13-monitoring/`)
 - [Node.js](https://nodejs.org) 22+ — only for the lectures with a web frontend
   (`07-testing/`, `10-ui-ux/`). The UI/UX lecture embeds playable examples: run
   `npm install && npm run build` in `10-ui-ux/WordGame.Ux.Web` before rendering

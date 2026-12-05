@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Word game</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 32rem; margin: 3rem auto; padding: 0 1rem; }
+    button { font-size: 1rem; padding: 0.5rem 1rem; margin-right: 0.5rem; cursor: pointer; }
+    ul { font-size: 1.25rem; }
+    .error { color: #c62828; }
+    #status { color: #666; }
+  </style>
+</head>
+<body>
+  <!-- Minimal frontend for the monitoring demo: every click is a request to the API,
+       which shows up in its metrics, logs and traces -->
+  <h1>Word game</h1>
+  <button id="new-game">New game</button>
+  <button id="ten-games">10 games</button>
+  <p id="status"></p>
+  <ul id="words"></ul>
+
+  <script>
+    const status = document.getElementById("status");
+    const list = document.getElementById("words");
+
+    async function newGame() {
+      const started = performance.now();
+      try {
+        const response = await fetch("/api/games/new");
+        const ms = Math.round(performance.now() - started);
+        if (!response.ok) {
+          status.className = "error";
+          status.textContent = `Failed: HTTP ${response.status} after ${ms} ms`;
+          list.replaceChildren();
+          return;
+        }
+        const game = await response.json();
+        status.className = "";
+        status.textContent = `${game.words.length} words, ${game.experiencePerWord} XP each, ${ms} ms`;
+        list.replaceChildren(...game.words.map(word => {
+          const item = document.createElement("li");
+          item.textContent = word;
+          return item;
+        }));
+      } catch {
+        status.className = "error";
+        status.textContent = "The API is not reachable";
+      }
+    }
+
+    document.getElementById("new-game").onclick = newGame;
+    document.getElementById("ten-games").onclick = async () => {
+      for (let i = 0; i < 10; i++) await newGame();
+    };
+  </script>
+</body>
+</html>
