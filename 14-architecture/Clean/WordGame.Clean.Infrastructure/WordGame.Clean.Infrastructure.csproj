@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Details: the database. Implements the interfaces of the application layer. -->
+  <ItemGroup>
+    <ProjectReference Include="..\WordGame.Clean.Application\WordGame.Clean.Application.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+  </ItemGroup>
+
+</Project>

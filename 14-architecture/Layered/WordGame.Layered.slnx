@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="WordGame.Layered.Api/WordGame.Layered.Api.csproj" />
+  <Project Path="WordGame.Layered.Services/WordGame.Layered.Services.csproj" />
+  <Project Path="WordGame.Layered.Data/WordGame.Layered.Data.csproj" />
+  <Project Path="WordGame.Layered.Tests/WordGame.Layered.Tests.csproj" />
+</Solution>

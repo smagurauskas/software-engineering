@@ -37,3 +37,8 @@ Thumbs.db
 test.txt
 
 **/*.quarto_ipynb
+
+# SQLite databases of the samples (14-architecture/)
+*.db
+*.db-shm
+*.db-wal

@@ -182,3 +182,26 @@ jobs:
       - name: Start the API with the monitoring stack and check that the monitoring works
         # bash explicitly: works even if the executable bit gets lost (e.g. committed from Windows)
         run: bash ./smoke-test.sh
+
+  # The architecture lecture samples (14-architecture/): the same word game API written as
+  # a layered, a clean architecture and a modular monolith application. Besides the API
+  # tests, the architecture tests check that the dependency rules and module boundaries hold.
+  architecture-samples:
+    runs-on: ubuntu-latest
+    # Killed after 10 minutes instead of the default 6 hours, if anything hangs
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: 14-architecture
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      # One solution per sample, so each can be opened and browsed on its own
+      - name: Test the layered sample
+        run: dotnet test --solution Layered/WordGame.Layered.slnx
+      - name: Test the clean architecture sample
+        run: dotnet test --solution Clean/WordGame.Clean.slnx
+      - name: Test the modular monolith sample
+        run: dotnet test --solution ModularMonolith/WordGame.ModularMonolith.slnx

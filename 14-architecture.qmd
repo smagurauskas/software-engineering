@@ -1,0 +1,324 @@
+---
+title: "Architecture and design patterns"
+subtitle: "Where code goes, and which way it depends"
+verify: none # the samples live in 14-architecture/ and are built and tested by CI
+---
+
+**Architecture** is the shape of the whole application: which parts it is split into, and which part may depend on which. It is decided once per application, and it is expensive to change later.
+
+| Architecture | |
+|---|---|
+| **Layered** | Split by technical concern: Api → Services → Data; each layer depends on the one below |
+| **Clean architecture** | Business logic in the center, independent of databases, frameworks and external services |
+| **Modular monolith** | One deployable application, split into business modules with explicit public interfaces |
+
+: {tbl-colwidths="[25,75]"}
+
+***
+
+A **design pattern** is much smaller: a proven solution to a recurring problem among a few classes. Patterns are used inside any architecture, wherever the problem comes up.
+
+| Design pattern | |
+|---|---|
+| **Repository** | Loading and storing data through a domain-oriented interface |
+| **Facade** | A small public interface in front of a module, hiding everything inside it |
+| **Decorator** | Adding behavior (caching, telemetry) around an implementation, behind the same interface |
+
+: {tbl-colwidths="[25,75]"}
+
+# Layered architecture
+
+## Layers
+
+The usual starting point: code is split by technical concern, and each layer depends only on the layer below.
+
+```{mermaid}
+flowchart LR
+    A["Api<br/>(HTTP endpoints)"] --> S["Services<br/>(business logic)"] --> D["Data<br/>(EF Core, entities)"]
+```
+
+```text
+Layered/
+├── WordGame.Layered.Api/        Program.cs                 references Services
+├── WordGame.Layered.Services/   GameService.cs             references Data
+└── WordGame.Layered.Data/       WordGameContext.cs         references EF Core
+```
+
+### The service pattern
+
+The business logic of an area is collected into a **service** class, with one method per use case:
+
+```{.csharp include="14-architecture/Layered/WordGame.Layered.Services/GameService.cs" region="service"}
+```
+
+# Clean architecture
+
+## The dependency rule
+
+> Source code dependencies can only point inwards.
+
+<sub>Robert C. Martin, [The Clean Architecture](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html), 2012.</sub>
+
+```{mermaid}
+flowchart LR
+    Api --> Infrastructure
+    Api --> Application
+    Infrastructure --> Application
+    Application --> Domain
+    classDef focus stroke-width:3px
+    class Application,Domain focus
+```
+
+The core (thick border):
+
+- **Domain**: the rules of the game, in plain C#.
+- **Application**: the use cases; declares the interfaces it needs from the outside.
+
+The details: **Infrastructure** and **Api** - database, HTTP, frameworks. They depend on the core, never the other way.
+
+### What changes compared to layers
+
+The interface moves to the layer that **uses** it - the dependency inversion principle (the D in SOLID).
+
+Layered: the business logic depends on the database code.
+
+```{mermaid}
+flowchart LR
+    S["GameService<br/>(Services)"] --> C["WordGameContext<br/>(Data)"]
+```
+
+Clean: the database code depends on an interface owned by the business logic.
+
+```{mermaid}
+flowchart LR
+    U["StartGame<br/>(Application)"] --> I["IWordRepository<br/>(Application)"]
+    E["EfWordRepository<br/>(Infrastructure)"] -.implements.-> I
+```
+
+### The projects
+
+```text
+Clean/
+├── WordGame.Clean.Domain/          Game.cs                      references nothing
+├── WordGame.Clean.Application/     GameUseCases.cs              references Domain
+│                                   Repositories.cs  (interfaces)
+├── WordGame.Clean.Infrastructure/  Persistence.cs   (EF Core)   references Application
+│                                   WordRepositoryDecorators.cs
+└── WordGame.Clean.Api/             Program.cs                   references Application, Infrastructure
+```
+
+The project references enforce the rule: code in `Domain` cannot use EF Core - it does not compile.
+
+### Domain: the rules
+
+```{.csharp include="14-architecture/Clean/WordGame.Clean.Domain/Game.cs" region="game-state"}
+```
+
+***
+
+```{.csharp include="14-architecture/Clean/WordGame.Clean.Domain/Game.cs" region="game-answer"}
+```
+
+### Application: the use cases
+
+```{.csharp include="14-architecture/Clean/WordGame.Clean.Application/GameUseCases.cs" region="start-game"}
+```
+
+***
+
+Everything is connected in one place, the **composition root**:
+
+```{.csharp include="14-architecture/Clean/WordGame.Clean.Api/Program.cs" region="composition-root"}
+```
+
+### What it buys
+
+The rules are tested without a database, a web server or mocks:
+
+```{.csharp include="14-architecture/Clean/WordGame.Clean.Tests/GameTests.cs" region="domain-test"}
+```
+
+***
+
+And the rule itself is tested, so it does not erode as the code grows:
+
+```{.csharp include="14-architecture/Clean/WordGame.Clean.Tests/ArchitectureTests.cs" region="arch-test"}
+```
+
+### When to use it
+
+- **Clear separation.** Rules in Domain, use cases in Application, database and HTTP in Infrastructure and Api. Every piece of new code has one obvious place.
+- **One pipeline for all commands and queries.** Every request goes through a use case, so validation, logging, transactions and authorization are written once and apply to all of them.
+- **No premature abstraction.** The only interfaces are the ones the core needs from the outside, such as the repositories. The structure stays the same as the application grows.
+
+The cost: more projects, and a feature touches several of them.
+
+# Modular monolith
+
+## Monolith or microservices?
+
+| | Deployables | Boundaries between parts | Typical problem |
+|---|---|---|---|
+| **Monolith** | One | None enforced | Everything depends on everything ("big ball of mud") |
+| **Microservices** | Many | Network | Distributed data, network failures, operations cost |
+| **Modular monolith** | One | Module interfaces | Boundaries must be kept by discipline and tests |
+
+: {tbl-colwidths="[20,15,25,40]"}
+
+A modular monolith takes the boundaries of microservices, without the network.
+
+## Modules
+
+Modules are cut by **business capability**, not by technical layer:
+
+```{mermaid}
+flowchart TB
+    Host[WordGame.Host] --> Words[Words module]
+    Host --> Games[Games module]
+    Games -->|uses| Contracts["Words.Contracts<br/>(IWordsModule)"]
+    Words -.implements.-> Contracts
+    Words --> WDB[(words.db)]
+    Games --> GDB[(games.db)]
+```
+
+***
+
+```text
+ModularMonolith/
+├── WordGame.Host/                     Program.cs: starts the modules
+└── Modules/
+    ├── Words/
+    │   ├── WordGame.Words.Contracts/  IWordsModule.cs: the public interface
+    │   └── WordGame.Words/            everything else, internal
+    └── Games/
+        └── WordGame.Games/            Domain/ Application/ Infrastructure/, internal
+```
+
+### The rules of a module
+
+- **Only the public interface is visible.** Other modules reference `Words.Contracts`, never `Words` itself; everything inside is `internal`.
+- **It owns its data.** Its own `DbContext` and tables; no other module reads them, no joins across modules.
+- **It picks its own inner architecture.** `Words` is a list of words - one simple class. `Games` has rules - Domain, Application and Infrastructure folders, like clean architecture.
+
+***
+
+The host only starts the modules:
+
+```{.csharp include="14-architecture/ModularMonolith/WordGame.Host/Program.cs" region="host"}
+```
+
+### Kept by tests
+
+The compiler cannot see a boundary inside one project, and `public` is one keyword away. Tests guard the boundaries:
+
+```{.csharp include="14-architecture/ModularMonolith/WordGame.ModularMonolith.Tests/ArchitectureTests.cs" region="boundaries"}
+```
+
+### When to use it
+
+- A good default for a new system, and for a team project: one repository, one deployment, clear ownership per module.
+- A module can later become a service: its facade becomes an HTTP client, and the boundary is already in place.
+- The cost: the discipline to keep the boundaries, and some duplication (each module has its own copies of the data it needs).
+
+# Design patterns
+
+## Repository
+
+> Mediates between the domain and data mapping layers using a collection-like interface for accessing domain objects.
+
+<sub>Martin Fowler, [Patterns of Enterprise Application Architecture](https://martinfowler.com/eaaCatalog/repository.html).</sub>
+
+Declared in the words of the domain, next to the code that uses it:
+
+```{.csharp include="14-architecture/Clean/WordGame.Clean.Application/Repositories.cs" region="repositories"}
+```
+
+***
+
+Implemented with the database technology, in the infrastructure layer:
+
+```{.csharp include="14-architecture/Clean/WordGame.Clean.Infrastructure/Persistence.cs" region="ef-repositories"}
+```
+
+### Repository pitfalls
+
+- **Generic repositories**: `IRepository<T>` with `Add`, `Update`, `GetAll` for every table is EF Core's `DbSet<T>` again, with extra code. A repository has the methods the use cases need.
+- **Leaking the database**: returning `IQueryable<T>` lets callers write queries against the database - the detail the repository was meant to hide.
+- **Not needed everywhere**: in a simple module (like `Words`), using the `DbContext` directly is fine.
+
+## Facade
+
+A **facade** is a small, simple interface in front of a larger subsystem. Callers depend on the facade only, so everything behind it can change.
+
+```{.csharp include="14-architecture/ModularMonolith/Modules/Words/WordGame.Words.Contracts/IWordsModule.cs" region="facade"}
+```
+
+***
+
+The implementation, and everything it uses, is `internal`:
+
+```{.csharp include="14-architecture/ModularMonolith/Modules/Words/WordGame.Words/WordsModule.cs" region="facade-implementation"}
+```
+
+***
+
+And the other module uses only the facade:
+
+```{.csharp include="14-architecture/ModularMonolith/Modules/Games/WordGame.Games/Application/GameUseCases.cs" region="start-game"}
+```
+
+## Decorator
+
+A **decorator** implements the same interface as the object it wraps, and adds behavior before or after passing the call on:
+
+```{mermaid}
+classDiagram
+    direction LR
+    class IWordRepository {
+        <<interface>>
+        GetAllAsync()
+    }
+    IWordRepository <|.. EfWordRepository
+    IWordRepository <|.. CachedWordRepository
+    IWordRepository <|.. TimedWordRepository
+    CachedWordRepository o--> IWordRepository : wraps
+    TimedWordRepository o--> IWordRepository : wraps
+```
+
+***
+
+```{.csharp include="14-architecture/Clean/WordGame.Clean.Infrastructure/WordRepositoryDecorators.cs" region="cached"}
+```
+
+Neither `EfWordRepository` nor the use cases changed. The decorator follows the open-closed principle: behavior is added by adding a class.
+
+### Stacking decorators
+
+Decorators wrap each other; they are put together where services are registered:
+
+```{.csharp include="14-architecture/Clean/WordGame.Clean.Infrastructure/InfrastructureRegistration.cs" region="decorate"}
+```
+
+The order matters: here the timing includes cache hits. Swapped, only database calls would be timed.
+
+# Summary
+
+| | Main idea | In the samples |
+|---|---|---|
+| **Clean architecture** | Dependencies point inward, toward the business rules | `Clean/` |
+| **Modular monolith** | One deployable, split by business capability | `ModularMonolith/` |
+| **Repository** | Storage behind an interface in domain terms | `IWordRepository`, `IGameRepository` |
+| **Facade** | One small public interface per module | `IWordsModule` |
+| **Decorator** | Same interface, added behavior | `CachedWordRepository`, `TimedWordRepository` |
+
+: {tbl-colwidths="[22,45,33]"}
+
+The two styles combine: a modular monolith whose modules use clean architecture inside - where their rules need it.
+
+## Further reading
+
+- Robert C. Martin: [The Clean Architecture](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html), and the book *Clean Architecture* (2017).
+- Jason Taylor: [Clean Architecture solution template for .NET](https://github.com/jasontaylordev/CleanArchitecture).
+- Kamil Grzybek: [Modular monolith with DDD](https://github.com/kgrzybek/modular-monolith-with-ddd) - a large, complete example.
+- Martin Fowler: [MonolithFirst](https://martinfowler.com/bliki/MonolithFirst.html), [Repository](https://martinfowler.com/eaaCatalog/repository.html).
+- Gamma, Helm, Johnson, Vlissides: *Design Patterns* (1994) - the original Facade and Decorator. [Refactoring.Guru](https://refactoring.guru/design-patterns) explains them with diagrams.

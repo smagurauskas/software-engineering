@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/Modules/Games/">
+    <Project Path="Modules/Games/WordGame.Games/WordGame.Games.csproj" />
+  </Folder>
+  <Folder Name="/Modules/Words/">
+    <Project Path="Modules/Words/WordGame.Words/WordGame.Words.csproj" />
+    <Project Path="Modules/Words/WordGame.Words.Contracts/WordGame.Words.Contracts.csproj" />
+  </Folder>
+  <Project Path="WordGame.Host/WordGame.Host.csproj" />
+  <Project Path="WordGame.ModularMonolith.Tests/WordGame.ModularMonolith.Tests.csproj" />
+</Solution>

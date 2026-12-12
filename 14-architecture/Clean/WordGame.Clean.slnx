@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="WordGame.Clean.Api/WordGame.Clean.Api.csproj" />
+  <Project Path="WordGame.Clean.Application/WordGame.Clean.Application.csproj" />
+  <Project Path="WordGame.Clean.Domain/WordGame.Clean.Domain.csproj" />
+  <Project Path="WordGame.Clean.Infrastructure/WordGame.Clean.Infrastructure.csproj" />
+  <Project Path="WordGame.Clean.Tests/WordGame.Clean.Tests.csproj" />
+</Solution>

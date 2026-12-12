@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!-- The one deployable application: starts the modules -->
+  <ItemGroup>
+    <ProjectReference Include="..\Modules\Words\WordGame.Words\WordGame.Words.csproj" />
+    <ProjectReference Include="..\Modules\Games\WordGame.Games\WordGame.Games.csproj" />
+  </ItemGroup>
+
+</Project>

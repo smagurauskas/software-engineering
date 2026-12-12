@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The middle layer: business logic, depends on the layer below -->
+  <ItemGroup>
+    <ProjectReference Include="..\WordGame.Layered.Data\WordGame.Layered.Data.csproj" />
+  </ItemGroup>
+
+</Project>

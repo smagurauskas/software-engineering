@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The public face of the Words module: what other modules may use. No references. -->
+
+</Project>

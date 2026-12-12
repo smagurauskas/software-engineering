@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!-- Details: HTTP. Also the composition root, which connects the interfaces to their implementations. -->
+  <ItemGroup>
+    <ProjectReference Include="..\WordGame.Clean.Application\WordGame.Clean.Application.csproj" />
+    <ProjectReference Include="..\WordGame.Clean.Infrastructure\WordGame.Clean.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

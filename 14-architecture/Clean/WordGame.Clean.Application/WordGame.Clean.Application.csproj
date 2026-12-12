@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Use cases. Depends only on the domain; declares the interfaces (ports) it needs. -->
+  <ItemGroup>
+    <ProjectReference Include="..\WordGame.Clean.Domain\WordGame.Clean.Domain.csproj" />
+  </ItemGroup>
+
+</Project>
