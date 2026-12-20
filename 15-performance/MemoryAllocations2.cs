@@ -4,7 +4,8 @@ using BenchmarkDotNet.Attributes;
 [MemoryDiagnoser]
 public class MemoryAllocations2
 {
-    [Benchmark]
+    // #region benchmark
+    [Benchmark(Baseline = true)]
     public string StringWithConcatenation()
     {
         string result = "";
@@ -21,8 +22,9 @@ public class MemoryAllocations2
         var sb = new StringBuilder();
         for (int i = 0; i < 1000; i++)
         {
-            sb.Append(i.ToString());
+            sb.Append(i);
         }
         return sb.ToString();
     }
+    // #endregion benchmark
 }

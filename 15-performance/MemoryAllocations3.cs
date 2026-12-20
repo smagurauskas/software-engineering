@@ -7,55 +7,50 @@ public class MemoryAllocations3
     private const int ArraySize = 10_000;
     private const int Iterations = 10_000;
 
-    public long SumArray(int[] array, int length)
+    private static long Sum(int[] array, int length)
     {
-        long totalSum = 0;
+        long sum = 0;
         for (int i = 0; i < length; i++)
-        {
-            totalSum += array[i];
-        }
-        return totalSum;
+            sum += array[i];
+        return sum;
     }
 
+    // #region benchmark
+    // #region new
     [Benchmark(Baseline = true)]
-    public long WithAllocatedArrays()
+    public long NewArrayEachTime()
     {
         long acc = 0;
-
         for (int i = 0; i < Iterations; i++)
         {
             var array = new int[ArraySize];
-
             for (int j = 0; j < ArraySize; j++)
-            {
                 array[j] = j;
-            }
 
-            acc += SumArray(array, ArraySize);
+            acc += Sum(array, ArraySize);
         }
-
         return acc;
     }
+    // #endregion new
 
+    // #region rent
     [Benchmark]
-    public long WithArrayPool()
+    public long RentFromArrayPool()
     {
         long acc = 0;
-
         for (int i = 0; i < Iterations; i++)
         {
-            var array = ArrayPool<int>.Shared.Rent(ArraySize);
-
+            // May be larger than asked for
+            var array = ArrayPool<int>.Shared
+                .Rent(ArraySize);
             for (int j = 0; j < ArraySize; j++)
-            {
                 array[j] = j;
-            }
 
-            acc += SumArray(array, ArraySize);
-
-            ArrayPool<int>.Shared.Return(array, clearArray: true);
+            acc += Sum(array, ArraySize);
+            ArrayPool<int>.Shared.Return(array);
         }
-
         return acc;
     }
+    // #endregion rent
+    // #endregion benchmark
 }

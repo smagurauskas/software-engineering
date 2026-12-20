@@ -1,135 +1,413 @@
 ---
 title: "Optimizing for CPU performance"
-verify: none # BenchmarkDotNet runs take far too long for CI
+subtitle: "Measure first, then make the hardware's job easy"
+verify: none # BenchmarkDotNet runs take far too long for CI; the results are committed in 15-performance/results/
 ---
 
-This notebook covers topics of performance and foundation of what to think about when you want to juice out extra bit performance.
+This lecture is about squeezing extra performance out of code that keeps the CPU busy: what the hardware does with the code, and how to write code that makes its job easy.
 
-In this notebook we focus on CPU bound tasks specifically.
+The examples are in C#, but the ideas apply to any language that compiles to machine code.
 
-Examples given are in C#, but the general ideas should be applicable to most languages.
+- **Memory allocations**: what allocating costs, and how to allocate less
+- **Memory locality**: making the best use of the CPU caches
+- **The pipeline**: independent instructions, and branch prediction
+- **SIMD**: one instruction, many values
+- **JIT and NativeAOT**: what each compiler is good at
+- **Low latency**: saving microseconds, and avoiding the slow outliers
 
-### Agenda
+# Measuring
 
-Key topics covered in this notebook:
-- Memory locality - how make best use of CPU cache
-- Branch prediction - how to make best use of CPU pipeline
-- SIMD - using more performant vectorized instructions
+## CPU-bound, memory-bound, I/O-bound
 
-### Benchmark.NET
+What limits a workload decides what makes it faster:
 
-To optimize the performance we first need to be able to measure it. For this purpose we will be using the library [BenchmarkDotNet](https://github.com/dotnet/BenchmarkDotNet).
+| Bound by | Waits for | Example | Made faster by |
+|---|---|---|---|
+| **CPU** | Calculations | Compression, physics | Fewer or cheaper instructions, SIMD |
+| **Memory** | Data from RAM | Summing a large array | Smaller data, better locality |
 
-Quick link how to setup benchmarks: [getting started](https://benchmarkdotnet.org/articles/guides/getting-started.html).
+: {tbl-colwidths="[15,20,30,35]"}
 
-### CPU intensity vs Data intensity
+## BenchmarkDotNet
 
-When talking about performance, the workloads can be roughly grouped into 2 categories:
+Performance has to be measured, not guessed. A `Stopwatch` around one call is not enough: the first call includes compiling the code, the CPU changes its clock speed, and the garbage collector runs at random times.
 
-- CPU intensive - workloads that are bound by the CPU performance, for example: doing a lot of calculations.
-- Data intensive - workloads that are bound by the IO performance, for example: reading/writing to disk or network.
+[BenchmarkDotNet](https://benchmarkdotnet.org/articles/guides/getting-started.html) runs a method many times, warms it up first, and reports the statistics:
 
-In this notebook we will be focusing on CPU intensive workloads, and how to optimize them.
+```csharp
+[MemoryDiagnoser] // also reports how much memory was allocated
+public class MyBenchmarks
+{
+    [Benchmark(Baseline = true)] // the Ratio column compares to this one
+    public int Old() => ...;
 
-## Memory allocations
+    [Benchmark]
+    public int New() => ...;
+}
+```
 
-A few facts when considering memory allocations in C#:
+A benchmark must **return its result**. Otherwise, the compiler may notice that nothing uses the result and remove the work.
 
-- C# uses ever increasing pointer (_bump pointer_) for heap allocations, and the memory is allocated in contiguous blocks. There is no significant performance overhead for heap allocations, but the memory can become very fragmented over time.
-- As a rule of thumb, specifying collection size upfront will help with performance.
-- Large object heap (LOH) is never compacted, unless explicitly requested.
-- LOH allocations check for free blocks and allocate into them.
-- Arrays are guaranteed to be contiguous in memory.
+### JIT and NativeAOT
+
+Every example in this lecture runs twice:
+
+- **JIT**: the usual way. The program is compiled to IL, and the IL is compiled to machine code while the program runs. The JIT knows the exact CPU, and recompiles hot methods using what it saw at run time (dynamic PGO).
+- **NativeAOT**: everything is compiled to machine code ahead of time, at `dotnet publish`. It starts fast and needs no runtime installed, but nothing is learned at run time.
+
+BenchmarkDotNet compiles the NativeAOT version for this exact CPU (`IlcInstructionSet=native`). A plain `dotnet publish -p:PublishAot=true` targets an older, common CPU instead, so it may not use AVX2: set `<IlcInstructionSet>` when the target machines are known.
+
+The samples are in [15-performance/](15-performance/): `dotnet run -c Release -- --filter '*'` runs all of them, in about an hour and a half.
+
+### The machine
+
+All the results in this lecture were measured on this machine:
+
+{{< include 15-performance/results/environment.md >}}
+
+Results on another CPU will differ: different cache sizes, a different branch predictor, other SIMD instructions. The *direction* of each result should hold.
+
+# Memory allocations
+
+## What an allocation costs
+
+- **Allocating is cheap.** The .NET heap is a contiguous block, and an allocation only moves a pointer forward (a *bump pointer*), then zeroes the memory.
+- **The garbage collector is the cost.** More allocations mean more collections, and each one has to find the live objects, and move them together to remove the gaps (*compacting*).
+- **Large objects** (85,000 bytes or more) go to the *large object heap*. It is not compacted unless explicitly requested, so it can become fragmented.
+- **Arrays are contiguous**: the elements are one after another in memory.
+
+### A list that grows
+
+```{.csharp include="15-performance/MemoryAllocations1.cs" region="benchmark"}
+```
+
+**Which one is faster, and why?**
 
 ***
 
-Review the following code examples to see how different types of memory allocations can affect performance:
-1. [MemoryAllocations1.cs](15-performance/MemoryAllocations1.cs)
-2. [MemoryAllocations2.cs](15-performance/MemoryAllocations2.cs)
-3. [MemoryAllocations3.cs](15-performance/MemoryAllocations3.cs)
+::: {.compact}
+{{< include 15-performance/results/MemoryAllocations1.md >}}
+:::
 
-## Memory locality and CPU cache
+A `List<T>` stores its items in an array. When the array is full, `Add` allocates one twice as large and copies everything over: growing to 1.5 million items allocates and copies about 20 arrays, and leaves the old ones to the garbage collector.
 
-When a value is read from memory, technically not only the exact value requested is read, but a range of values from memory which includes the requested value. The range is stored in CPU cache.
+With the capacity given up front, there is one array, allocated once. When the size is known, pass it.
 
-- The size of mentioned range is called *cache line*.
-- Most common size of cache line is now *64 bytes*.
+### Building a string
+
+```{.csharp include="15-performance/MemoryAllocations2.cs" region="benchmark"}
+```
+
+**Which one is faster, and why?**
+
+***
+
+::: {.compact}
+{{< include 15-performance/results/MemoryAllocations2.md >}}
+:::
+
+Strings cannot change: each `Concat` allocates a new string and copies both halves into it. The loop copies the whole string so far 1000 times, so its cost grows with the square of the length.
+
+`StringBuilder` appends into a buffer, and creates the string once at the end.
+
+### A new array, or a rented one
+
+:::: {.columns}
+::: {.column}
+```{.csharp include="15-performance/MemoryAllocations3.cs" region="new"}
+```
+:::
+::: {.column}
+```{.csharp include="15-performance/MemoryAllocations3.cs" region="rent"}
+```
+:::
+::::
+
+**Which one is faster, and why?**
+
+***
+
+::: {.compact}
+{{< include 15-performance/results/MemoryAllocations3.md >}}
+:::
+
+Only about 10% faster - while allocating 400 MB less. Allocating really is cheap: most of the time goes to filling and summing the numbers, which both versions do.
+
+What the pool saves is the garbage: in a real application, those 400 MB mean collections that pause other threads too. The pool is for short-lived buffers in hot code. The rented array can be larger than asked for, and it must not be used after `Return`.
+
+# Memory locality and CPU caches
+
+## Cache lines
+
+Reading memory never reads one value. The CPU reads a whole **cache line**, usually 64 bytes, and keeps it in the cache.
 
 ::: {.fragment}
 For example:
-- You are trying to read byte value at an offset *9000* (dec) from memory
-- Cache line including bytes *9000 - 9063* will be actually read.
-- If you want to read byte at an offset *9001*, then it is already in the cache.
+
+- The program reads the byte at address *9000*.
+- The CPU reads the line with bytes *8960 - 9023* (lines start at multiples of 64).
+- Reading the byte at *9001* next is then almost free: it is already in the cache.
 :::
 
 ***
 
 ![CPU cache access speeds](assets/cpu_cache.gif)
 
-Source: https://planetscale.com/blog/caching
+Source: [PlanetScale: Caching](https://planetscale.com/blog/caching)
 
 ***
 
-- L1 is faster than L2, which is faster than L3.
-- Data in different cache levels is kept synchronized using *cache-coherence* protocols like MESI/MOESI.
+- **L1** is the smallest and fastest, **L3** the largest and slowest; RAM is far slower than all of them.
+- The cores keep their caches consistent with each other with a *cache-coherence* protocol, such as MESI or MOESI.
+
+How the levels share data differs between CPUs:
+
+1. **Inclusive**: L2 holds everything that is in L1, L3 everything in L2.
+2. **Exclusive**: each line is in only one level.
+3. **Non-inclusive, non-exclusive**: no rule either way.
+
+So an Intel and an AMD CPU, or a server and a laptop CPU, can give different results for the same code.
+
+### Prefetchers
+
+**Prefetchers** are parts of the CPU that guess which memory will be read next, and load it into the cache before it is asked for:
+
+1. **Next-line (spatial)**: reading a line also loads the lines next to it.
+2. **Stride**: notices reads with a fixed step - every 16th element, say - and continues the pattern.
+3. **Temporal (correlation)**: remembers sequences of cache misses seen before, and replays them when the sequence starts again.
+
+Reading an array from start to end is the best case: every prefetcher gets it right. Following pointers to objects scattered around the heap is the worst.
+
+### Stack, heap and boxing
+
+:::: {.columns}
+::: {.column}
+```{.csharp include="15-performance/MemoryLocality1.cs" region="heap"}
+```
+:::
+::: {.column}
+```{.csharp include="15-performance/MemoryLocality1.cs" region="stack"}
+```
+:::
+::::
 
 ***
 
-There are 3 main types of caching:
-1. Inclusive cache - L2 contains all data from L1, L3 contains all data from L2
-2. Exclusive cache - L1, L2 and L3 will contain different data
-3. Non-inclusive non-exclusive cache - L1, L2 and L3 may contain different data
+And a third version, which keeps the sum in an `object`:
 
-Different CPU lines use different caching strategies, so the Intel vs AMD, and server vs consumer CPU may perform differently.
+```{.csharp include="15-performance/MemoryLocality1.cs" region="boxed"}
+```
 
-### Types of cache prefetchers
-
-Prefetchers are hardware components that try to make sure that the data that you will need in the future is already in the cache.
-
-Generally they can be classified into 2 types:
-
-1. Spatial prefetchers - they prefetch the data that is close together. Can also prefetch data that is scattered by a pattern (strided prefetcher).
-2. Temporal prefetchers - they prefetch data that follows a certain access pattern.
-
-### Memory locality code examples
-
-Although it is hard to account for everything with small examples, this one tries to sum the numbers from a collection when it is allocated in the stack and when it is allocated on the heap.
-
-Take a look at [MemoryLocality1.cs](15-performance/MemoryLocality1.cs) example.
+**Rank the three, fastest first.**
 
 ***
 
-In the example "MemoryLocality2", it is assumed that array will always be allocated on the heap, but in the case of `struct`, the contained values should be placed adjacent in the heap, while that is not guaranteed with `class`.
+::: {.compact}
+{{< include 15-performance/results/MemoryLocality1.md >}}
+:::
 
-Take a look a [MemoryLocality2.cs](15-performance/MemoryLocality2.cs) example.
+Both arrays are contiguous, so reading them is equally cache-friendly: the difference is the allocation. The heap array is 400 KB, so it goes to the large object heap, and only a full garbage collection frees it. The stack array disappears when the method returns.
+
+Boxing is the slowest: an `int` stored in an `object` lives on the heap, and every `+=` allocates a new 24-byte box - 2.4 MB of garbage per call.
+
+### An array of structs, or of classes
+
+:::: {.columns}
+::: {.column}
+```{.csharp include="15-performance/MemoryLocality2.cs" region="struct"}
+```
+:::
+::: {.column}
+```{.csharp include="15-performance/MemoryLocality2.cs" region="class"}
+```
+:::
+::::
+
+**Which one is faster, and why?**
 
 ***
 
-Review the following examples:
-1. [MemoryLocality3.cs](15-performance/MemoryLocality3.cs)
-1. [MemoryLocality3_2.cs](15-performance/MemoryLocality3_2.cs)
-2. [MemoryLocality4.cs](15-performance/MemoryLocality4.cs)
-3. [MemoryLocality5.cs](15-performance/MemoryLocality5.cs)
+::: {.compact}
+{{< include 15-performance/results/MemoryLocality2.md >}}
+:::
 
-### Virtual memory tables
+- **Struct array**: the values themselves are in the array, 4 bytes each, one after another. A cache line holds 16 of them.
+- **Class array**: the array holds references, and each object is allocated separately: 24 bytes on a 64-bit machine, of which 16 are the object header and type pointer. Reading a number means reading the reference, then following it to the object.
 
-Modern OS uses virtual memory tables. When OS enters user mode, it can assign virtual memory addresses to the process, and then translate them to physical memory addresses on the CPU level.
+The objects here happen to be next to each other, because they were allocated in a row. In a real program, allocated at different times, they would be scattered across the heap.
 
-Typical page size is 4KB, which means that technically OS cannot assign less than 4KB of memory to a process. That's why not all out of bounds reads will result in SEGFAULT, but only those that are outside of the assigned page.
+### Array, `Span<T>` and `Memory<T>`
 
-Prefetchers stop at physical page boundaries. If you virtual memory is fragmented, then you may have worse performance due to more cache misses. OS have instructions like huge pages to work around this issue.
+:::: {.columns}
+::: {.column}
+```{.csharp include="15-performance/MemoryLocality3.cs" region="array"}
+```
+:::
+::: {.column}
+```{.csharp include="15-performance/MemoryLocality3.cs" region="span"}
+```
+:::
+::::
 
-## Instruction pipelining and branch prediction
+```{.csharp include="15-performance/MemoryLocality3.cs" region="memory"}
+```
 
-- Each stage of pipeline is executed by a different part of the CPU core
-- For instruction to be complete it needs to move through all the stages of the pipeline
-- If only 1 instruction is executed at the time in pipelined CPU, then it means that some parts of CPU are idling
-- By starting next instruction before waiting the previous one to complete, CPU utilization could be increased
-- Next instruction is not always obvious (think `JMP IF`)
+All three read the same array. **Is any of them slower?**
 
+***
 
+::: {.compact}
+{{< include 15-performance/results/MemoryLocality3.md >}}
+:::
 
-| Cycle | Fetch | Decode | Execute | Write Back |
+This is not about locality: the memory is the same. `Span<T>` is a pointer and a length, which the JIT handles like an array. `Memory<T>` can be stored on the heap, so it cannot be a pointer; `.Span` checks what it wraps and creates a span, on every iteration here.
+
+***
+
+Take the span once, outside the loop, and compare filling the array:
+
+:::: {.columns}
+::: {.column}
+```{.csharp include="15-performance/MemoryLocality3_2.cs" region="array"}
+```
+:::
+::: {.column}
+```{.csharp include="15-performance/MemoryLocality3_2.cs" region="span"}
+```
+:::
+::::
+
+```{.csharp include="15-performance/MemoryLocality3_2.cs" region="memory"}
+```
+
+***
+
+::: {.compact}
+{{< include 15-performance/results/MemoryLocality3_2.md >}}
+:::
+
+With the span taken once, all three fill the array at the same speed.
+
+### Array of structs or struct of arrays
+
+A simulation keeps 4 million particles. Their data can be stored in two ways:
+
+```{.csharp include="15-performance/MemoryLocality4.cs" region="data"}
+```
+
+***
+
+The total mass reads one field of every particle:
+
+:::: {.columns}
+::: {.column}
+```{.csharp include="15-performance/MemoryLocality4.cs" region="aos"}
+```
+:::
+::: {.column}
+```{.csharp include="15-performance/MemoryLocality4.cs" region="soa"}
+```
+:::
+::::
+
+```{.csharp include="15-performance/MemoryLocality4.cs" region="simd"}
+```
+
+**Rank the three. How much faster is reading 16 MB instead of 128 MB?**
+
+***
+
+::: {.compact}
+{{< include 15-performance/results/MemoryLocality4.md >}}
+:::
+
+- **Array of structs**: every `Mass` is in a different 32-byte particle, so all 128 MB come from RAM, at about 27 GB/s: as fast as this machine's memory goes.
+- **Struct of arrays**: 16 MB, but only 1.6 times faster: now each `+=` waits for the one before it, about 3 cycles.
+- **Struct of arrays with SIMD**: 8 sums at once, 13 times faster. Values of one field next to each other are exactly what SIMD instructions load.
+
+Games and column-store databases use this layout: their loops read a few fields of millions of items.
+
+### Reading in order, or at random
+
+The same numbers, read in two orders:
+
+```{.csharp include="15-performance/MemoryLocality5.cs" region="order"}
+```
+
+***
+
+```{.csharp include="15-performance/MemoryLocality5.cs" region="benchmark"}
+```
+
+**How much slower is shuffled? Does the size of the type matter?**
+
+***
+
+::: {.compact}
+{{< include 15-performance/results/MemoryLocality5.md >}}
+:::
+
+- **In order**: the prefetchers see the pattern, and the data is in the cache before it is read.
+- **Shuffled**: nothing to predict. A read that misses every cache waits about 100 ns for RAM.
+- **The size matters**: 16 MB of shorts fits in the 32 MB L3 cache: 3.4 times slower. 32 MB of ints, plus 32 MB of indexes, does not: 10 times. 64 MB of longs: 15 times.
+
+Following references - linked lists, trees, objects pointing to objects - is reading in shuffled order.
+
+### False sharing
+
+```{.csharp include="15-performance/FalseSharing.cs" region="benchmark"}
+```
+
+Four threads, each counting in its own slot. **Does the distance between the slots matter?**
+
+***
+
+::: {.compact}
+{{< include 15-performance/results/FalseSharing.md >}}
+:::
+
+20 times slower, for counters the threads do not even share.
+
+The four adjacent counters are in one cache line, and the caches work in whole lines. To write, a core needs its own exclusive copy of the line (the *modified* state of MESI); the other cores' copies are invalidated. So every increment takes the line away from another core: it moves between the cores millions of times.
+
+Padded, each core keeps its own line. 128 bytes, not 64, because the prefetcher loads lines in pairs. .NET does this inside `ConcurrentQueue`, and the LMAX Disruptor, a message queue, is built around it.
+
+### Virtual memory
+
+- A process never sees physical addresses. It uses **virtual** addresses, and the CPU translates each one with *page tables* set up by the OS.
+- Memory is mapped in **pages**, usually 4 KB. A new allocation only gets addresses: the OS maps a physical page at the first write to it, a *page fault*.
+- The translations are cached in the **TLB** (translation lookaside buffer), which holds a few thousand pages.
+- Prefetchers do not cross a 4 KB page: the next virtual page can be anywhere in physical memory.
+- **Huge pages** (2 MB or 1 GB) need fewer TLB entries and fewer page faults. The OS has to allow them.
+
+***
+
+```{.csharp include="15-performance/PageFaults.cs" region="benchmark"}
+```
+
+The same 16,384 writes, one per page: to a new array, and to one written before. **How much slower is the first pass?**
+
+***
+
+::: {.compact}
+{{< include 15-performance/results/PageFaults.md >}}
+:::
+
+40 times slower, and the difference is all in the OS:
+
+- **First pass**: the new array has addresses, but no memory behind them yet. Each first write to a page stops the program: the OS finds a free page, zeroes it and maps it. About 200 ns, 16,384 times.
+- **Second pass**: the pages are mapped already, so each write is just a write: about 5 ns.
+
+Any large new array pays this the first time it is used. Low-latency programs allocate their memory at startup and write to every page once (*pre-faulting*), then lock it in RAM (`mlock` on Linux, `VirtualLock` on Windows), so that no page fault happens while it matters.
+
+# The pipeline
+
+## Stages
+
+A CPU executes an instruction in stages, each in a different part of the core. It starts the next instruction as soon as the first stage is free:
+
+::: {.compact}
+| Cycle | Fetch | Decode | Execute | Write back |
 |-------|-------|--------|---------|------------|
 | 1 | I1 | - | - | - |
 | 2 | I2 | I1 | - | - |
@@ -140,73 +418,407 @@ Prefetchers stop at physical page boundaries. If you virtual memory is fragmente
 | 7 | - | I6 | I5 | I4 |
 | 8 | - | - | I6 | I5 |
 | 9 | - | - | - | I6 |
+:::
+
+6 instructions in 9 cycles, instead of 24 one at a time. *(Grossly oversimplified: real CPUs run several instructions per stage, out of order.)*
+
+### Independent instructions
+
+A modern core does more than overlap stages: it runs several instructions in the same cycle - if they do not depend on each other.
+
+:::: {.columns}
+::: {.column}
+```{.csharp include="15-performance/DependencyChains.cs" region="one"}
+```
+:::
+::: {.column}
+```{.csharp include="15-performance/DependencyChains.cs" region="four"}
+```
+:::
+::::
+
+**Same additions, same data. Which is faster?**
 
 ***
 
-Consider that the CPU predictor incorrectly predicted next instruction. Now the pipeline needs to be flushed, and the correct instruction needs to be fetched, decoded, executed and written back. This is called a *branch misprediction*.
+::: {.compact}
+{{< include 15-performance/results/DependencyChains.md >}}
+:::
 
-Assume that at cycle 7 the CPU predicted that next instruction will be I7, but it was not. The pipeline needs to be flushed, and the correct instruction needs to be fetched, decoded, executed and written back.
+`OneSum` takes about 3 cycles per number: a `double` addition takes 3 cycles, and each one waits for the result of the one before. With four independent sums, the core overlaps them: 2.6 times faster, from the same instructions.
 
-| Cycle | Fetch | Decode | Execute | Write Back |
+The compiler does not do this itself: floating-point addition is not associative - `(a + b) + c` and `a + (b + c)` can differ in the last bits - so it may not reorder it. This is also why `Vector512` was the fastest sum, on a CPU without 512-bit registers.
+
+### A wrong guess
+
+After a branch, the next instruction is known only once the branch is executed. The CPU does not wait: the **branch predictor** guesses. Here `I4` is a branch, the guess was `I5`, but it goes to `J1`:
+
+::: {.compact}
+| Cycle | Fetch | Decode | Execute | Write back |
 |-------|-------|--------|---------|------------|
-| 1 | I1 | - | - | - |
-| 2 | I2 | I1 | - | - |
-| 3 | I3 | I2 | I1 | - |
-| 4 | I4 | I3 | I2 | I1 |
-| 5 | I5 | I4 | I3 | I2 |
-| 6 | I6 | I5 | I4 | I3 |
-| 7 | I7 | - | - | - |
-| 8 | I8 | I7 | - | - |
-| 9 | - | I8 | I7 | - |
-| 10 | - | - | I8 | I7 |
-| 11 | - | - | - | I8 |
+| 4 | I4 (branch) | I3 | I2 | I1 |
+| 5 | ~~I5~~ | I4 | I3 | I2 |
+| 6 | ~~I6~~ | ~~I5~~ | I4: wrong guess | I3 |
+| 7 | J1 | - | - | I4 |
+| 8 | J2 | J1 | - | - |
+| 9 | - | J2 | J1 | - |
+| 10 | - | - | J2 | J1 |
+| 11 | - | - | - | J2 |
+:::
 
-In this example CPU took 11 cycles to execute 8 instructions.
+`I5` and `I6` are thrown away (*flushed*): 2 cycles lost. Real pipelines have 15-20 stages, so a wrong guess costs 15-20 cycles.
 
-*This is grossly oversimplified*
+### Random or sorted: a threshold
 
-***
+```{.csharp include="15-performance/BranchPrediction1.cs" region="benchmark"}
+```
 
-Review the following code examples:
-1. [BranchPrediction1.cs](15-performance/BranchPrediction1.cs)
-2. [BranchPrediction2.cs](15-performance/BranchPrediction2.cs)
+The same numbers, once shuffled and once sorted. **Which one is faster?**
 
 ***
 
-In some cases code can be rewritten so that it produces the same result, but doesn't have branching at all.
+::: {.compact}
+{{< include 15-performance/results/BranchPrediction1.md >}}
+:::
 
-Consider original code was only counting even numbers in the example: [BranchPrediction3.cs](15-performance/BranchPrediction3.cs)
+Shuffled, `number < 500_000` is true or false at random: the predictor is wrong half of the time. Sorted, it is true for the first half and false for the second: the predictor is wrong only once.
 
-Then it can be rewritten to something like this: [BranchPrediction4.cs](15-performance/BranchPrediction4.cs)
+### Random or sorted: even or odd
 
-## SIMD
+```{.csharp include="15-performance/BranchPrediction2.cs" region="benchmark"}
+```
 
-SIMD stands for Single Instruction Multiple Data.
-
-In a nutshell:
-
-- Instructions that take more cycles to execute.
-- They operate on multiple data points at the same time.
-
-For example: instruction adds 8 pairs of numbers at the same time, but only takes 2 times more to execute than adding 1 pair of numbers.
+The branch is now `number % 2 == 0`. **Does sorting still help?**
 
 ***
 
-There are several SIMD instruction sets (roughly chronologically):
+::: {.compact}
+{{< include 15-performance/results/BranchPrediction2.md >}}
+:::
 
-- SSE/2 (Streaming SIMD Extensions) - 128-bit registers, operates on floating point and integer
-- AVX (Advanced Vector Extensions) - 256-bit registers, operates on floating point and integer
-- AVX-512 - 512-bit registers, operates on floating point and integer
+It does: sorted, the numbers alternate even, odd, even, odd. Predictors learn repeating patterns, not only "usually true".
+
+### Without a branch
+
+```{.csharp include="15-performance/BranchPrediction4.cs" region="branch"}
+```
+
+The same count can be calculated without an `if`:
+
+```{.csharp include="15-performance/BranchPrediction4.cs" region="no-branch"}
+```
+
+**Is it faster? Does the order still matter?**
 
 ***
 
-See code examples:
-1. [Simd1.cs](15-performance/Simd1.cs)
-2. [Simd2.cs](15-performance/Simd2.cs)
+::: {.compact}
+{{< include 15-performance/results/BranchPrediction4.md >}}
+:::
+
+Without a branch, there is nothing to predict: the order no longer matters, and the random case is 6 times faster.
+
+But a branch that is always predicted right is faster still: it costs almost nothing, while the branchless version always does the arithmetic. Remove branches that are unpredictable. Compilers sometimes do this themselves, with a conditional move instruction (`cmov`) - here, they did not.
+
+# SIMD
+
+## Single instruction, multiple data
+
+A **SIMD** instruction does the same operation on several values at once, packed into one wide register:
+
+```text
+  [ 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 ]     one 256-bit register: 8 ints
++ [ 8 | 7 | 6 | 5 | 4 | 3 | 2 | 1 ]
+= [ 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 ]     one instruction
+```
+
+Adding 8 pairs this way usually takes as long as adding one pair: about one cycle.
+
+***
+
+The instruction sets, roughly in order:
+
+| Instruction set | Register size | Values |
+|---|---|---|
+| SSE | 128 bits | floating point |
+| SSE2 | 128 bits | floating point and integers |
+| AVX | 256 bits | floating point |
+| AVX2 | 256 bits | floating point and integers |
+| AVX-512 | 512 bits | floating point and integers; not on every CPU (not on the one used here) |
+| ARM NEON | 128 bits | floating point and integers; phones, Apple and ARM servers |
+
+: {tbl-colwidths="[25,20,55]"}
+
+In .NET, `Vector128<T>`, `Vector256<T>` and `Vector512<T>` use whichever instructions the CPU has, and fall back to slower code where it has none. `System.Runtime.Intrinsics.X86` and `.Arm` call specific instructions.
+
+### Summing numbers
+
+```{.csharp include="15-performance/Simd1.cs" region="scalar"}
+```
+
+```{.csharp include="15-performance/Simd1.cs" region="vector256"}
+```
+
+***
+
+The benchmark also has `Vector128` and `Vector512` versions, and:
+
+```{.csharp include="15-performance/Simd1.cs" region="linq"}
+```
+
+**Rank them.**
+
+***
+
+::: {.compact}
+{{< include 15-performance/results/Simd1.md >}}
+:::
+
+- `Vector128` adds 4 numbers at a time: 2 times faster. `Vector256` adds 8: 4 times, not 8.
+- `LinqSum` is as fast as `Vector256`: `Sum` does the same inside .NET.
+- `Vector512` is the fastest, on a CPU without 512-bit registers: .NET splits each add into two 256-bit adds, two independent sums (see *Independent instructions*).
+
+### Searching text
+
+```{.csharp include="15-performance/Simd2.cs" region="loop"}
+```
+
+***
+
+```{.csharp include="15-performance/Simd2.cs" region="vector"}
+```
+
+***
+
+And the built-in method:
+
+```{.csharp include="15-performance/Simd2.cs" region="library"}
+```
+
+**How much faster is the vector version? And the built-in `IndexOf`?**
+
+***
+
+::: {.compact}
+{{< include 15-performance/results/Simd2.md >}}
+:::
+
+Checking 32 positions per step is about 18 times faster than one position per step.
+
+The built-in `IndexOf` is faster still - with the JIT, 30 times faster than the loop. It uses the same idea, with years of tuning for each CPU. Write SIMD code yourself only when no library method does the job.
+
+# JIT and NativeAOT
+
+## What the JIT learns
+
+```{.csharp include="15-performance/Devirtualization.cs" region="shapes"}
+```
+
+1,000 shapes: all circles, except the last one, a square. Their areas are summed 1,000 times.
+
+***
+
+```{.csharp include="15-performance/Devirtualization.cs" region="benchmark"}
+```
+
+**Is the interface call slower? With the JIT, and with NativeAOT?**
+
+***
+
+::: {.compact}
+{{< include 15-performance/results/Devirtualization.md >}}
+:::
+
+- **JIT**: no difference. The JIT saw that the array holds circles, and compiled the interface call as "if it is a `Circle`, run `Circle.Area` inlined; otherwise make the call" (*guarded devirtualization*).
+- **NativeAOT**: the interface call is 16% slower. Compiled ahead of time, it cannot know which classes the array will hold, so it makes a real interface call every time.
+
+The difference is small here because the loop is limited by its chain of additions (see *Independent instructions*). In code made of many small calls, it is larger.
+
+## Where NativeAOT wins
+
+BenchmarkDotNet measures code after it is warmed up: the best case for the JIT. A program that starts, does a little work and exits - a command line tool, a serverless function, a container that scales up - pays for starting every time.
+
+The same small program ([Startup/Hello](15-performance/Startup/Hello/Program.cs)), published both ways and started 20 times:
+
+::: {.compact}
+{{< include 15-performance/results/Startup.md >}}
+:::
+
+The JIT version first starts the runtime, then compiles each method the first time it runs. The NativeAOT version is machine code already: it starts 4 times faster and uses a third of the memory. The cost: a longer build, one executable per OS and CPU, and no reflection-heavy libraries that generate code at run time.
+
+`dotnet run -c Release -- startup` measures it again.
+
+# Low latency
+
+## Spinning or blocking
+
+Some systems count in microseconds: network packet processing, audio, real-time control. Often one thread receives the data and another processes it. How long does it take to hand over a message?
+
+```{.csharp include="15-performance/SpinOrBlock.cs" region="block"}
+```
+
+***
+
+```{.csharp include="15-performance/SpinOrBlock.cs" region="spin"}
+```
+
+**How long is one round trip, each way?**
+
+***
+
+::: {.compact}
+{{< include 15-performance/results/SpinOrBlock.md >}}
+:::
+
+About 200 times faster, with no difference between the JIT and NativeAOT.
+
+- **Blocking**: `WaitOne` asks the OS to put the thread to sleep. `Set` asks it to wake the thread up, and the scheduler has to put it back on a core: about 10 µs.
+- **Spinning**: the worker never stops running. As soon as the other core writes `sent`, the cache line moves to the worker's core: about 25 ns each way.
+
+The cost: a spinning thread uses a whole core, all the time. Latency-critical systems pay it; most applications should block, or use `SpinWait`, which spins briefly first, then blocks.
+
+## Pinning threads to cores
+
+The same spinning round trip, with both threads pinned to chosen logical processors:
+
+```{.csharp include="15-performance/ThreadPinning.cs" region="pin"}
+```
+
+The Ryzen 9 5900X has 12 cores in two *chiplets* of 6, and each core runs two hardware threads (SMT). The worker thread runs on the other hardware thread of the same core, on another core of the same chiplet, or on the other chiplet.
+
+**Does it matter where the threads run?**
+
+***
+
+::: {.compact}
+{{< include 15-performance/results/ThreadPinning.md >}}
+:::
+
+- **Same core**: the two hardware threads share the core's L1 cache: about 50 ns.
+- **Same chiplet**: through the chiplet's shared L3 cache: about 80 ns.
+- **Other chiplet**: across the link between the chiplets: 186 ns, almost 4 times slower.
+
+Unpinned, the OS happened to put the threads close together this time, but nothing guarantees it. Latency-critical systems pin each thread to a core, and keep other work off it.
+
+## No allocations on the hot path
+
+The average hides what users notice: the slowest messages. Each of 5 million messages is timed separately, by a handler that allocates and one that does not.
+
+***
+
+```{.csharp include="15-performance/TailLatency.cs" region="handlers"}
+```
+
+**Where do the two differ: the typical message, or the slowest ones?**
+
+***
+
+::: {.compact}
+{{< include 15-performance/results/TailLatency.md >}}
+:::
+
+The typical message is fast either way. The difference is all in the tail: while the garbage collector runs, the allocating handler's messages wait - up to 30 ms, about 300,000 times its median.
+
+Only 38 messages out of 5 million waited for a collection, so even the 99.99% column misses them. That is why latency is measured at the slowest message, not the average. Latency-critical systems allocate everything at startup, so that the garbage collector never has a reason to run.
+
+The slowest allocation-free message still took 23 µs: the OS interrupted the thread. Pinning it to a core the OS leaves alone (`isolcpus` on Linux) removes that too.
+
+## Parsing bytes, not strings
+
+A sensor reading arrives from the network as key=value fields: `v=2|type=reading|name=PUMP7|on=1|count=100|temp=21.75|`.
+
+```{.csharp include="15-performance/MessageParsing.cs" region="strings"}
+```
+
+***
+
+```{.csharp include="15-performance/MessageParsing.cs" region="parse"}
+```
+
+**How much faster is it, and how much does each allocate?**
+
+***
+
+::: {.compact}
+{{< include 15-performance/results/MessageParsing.md >}}
+:::
+
+About 10 times faster with both compilers, and nothing allocated instead of 1,192 bytes per message: the string, the array from each `Split`, a string per field and the reading object.
+
+The fast version never creates a string: it reads the bytes where they arrived, compares keys as bytes, stores the name as a number, and `ParseHundredths` reads `"21.75"` digit by digit into the integer `2175`. At a million messages a second, the slow version would create over 1 GB of garbage every second.
+
+## Money as integers
+
+The total value of a million order lines in a shop, a price and a quantity each:
+
+:::: {.columns}
+::: {.column}
+```{.csharp include="15-performance/FixedPoint.cs" region="decimal"}
+```
+:::
+::: {.column}
+```{.csharp include="15-performance/FixedPoint.cs" region="double"}
+```
+:::
+::::
+
+```{.csharp include="15-performance/FixedPoint.cs" region="cents"}
+```
+
+**Rank them.**
+
+***
+
+::: {.compact}
+{{< include 15-performance/results/FixedPoint.md >}}
+:::
+
+`decimal` is exact, but it is 128 bits wide, and the CPU has no instructions for it: every operation is a function call. `double` is as fast as an integer, but it cannot store most decimal amounts exactly: `0.1 + 0.2` is `0.30000000000000004`.
+
+An integer number of cents is both exact and fast: 14 times faster than `decimal`. Many payment APIs take amounts this way, in the smallest unit of the currency.
+
+## A priority queue in an array
+
+A scheduler keeps how many jobs wait at each of 20,000 priority levels. After every change, it needs the highest priority that has jobs:
+
+```{.csharp include="15-performance/PriorityBuckets.cs" region="sorted"}
+```
+
+***
+
+The priorities are small integers, and most changes are near the top. So a plain array, one slot per priority, works:
+
+```{.csharp include="15-performance/PriorityBuckets.cs" region="array"}
+```
+
+**How much faster is the array?**
+
+***
+
+::: {.compact}
+{{< include 15-performance/results/PriorityBuckets.md >}}
+:::
+
+About 70 times faster. `SortedDictionary` is a tree: every update follows pointers through a dozen nodes scattered in memory, allocates or frees a node, and `First()` walks down the tree again.
+
+The array has one slot per priority, 80 KB in total, which stays in the CPU's cache. An update is one write, and the highest priority changes only when its slot empties. A slot for every priority, most of them empty, looks wasteful in a data structures course - but here, it is what makes the queue fast. This is called a *bucket queue*.
+
+# Summary
+
+- **Measure** with BenchmarkDotNet, on the hardware that matters, before and after a change.
+- **Allocate less**: give capacities, use `StringBuilder`, reuse buffers in hot code.
+- **Keep data together and small**: arrays of structs, the smallest type that fits, only the fields the loop needs. Keep threads' data apart: one cache line per writer.
+- **Give the CPU independent work**, and **make branches predictable**, or remove them.
+- **Use SIMD**, usually through the library methods that already do: `IndexOf`, `Sum`, `TensorPrimitives`.
+- **For low latency**: spin instead of blocking, pin threads, touch all memory at startup, allocate nothing on the hot path, parse bytes, keep money in integers.
+- **NativeAOT starts faster and uses less memory; the JIT can be faster afterwards**, because it learns how the code behaves: the sorted even/odd case took 0.3 ms with the JIT, 1 ms with NativeAOT.
 
 ## References and reading material
 
-- https://www.cs.cornell.edu/courses/cs3110/2012sp/lectures/lec25-locality/lec25.html
-- https://go.dev/blog/greenteagc
-- https://mcyoung.xyz/2023/11/27/simd-base64/
-- https://lemire.me/blog/2024/06/08/scan-html-faster-with-simd-instructions-chrome-edition/
+- Cornell CS 3110: [Memory hierarchy and locality](https://www.cs.cornell.edu/courses/cs3110/2012sp/lectures/lec25-locality/lec25.html)
+- Ulrich Drepper: [What every programmer should know about memory](https://people.freebsd.org/~lstewart/articles/cpumemory.pdf) (2007) - long, but the classic
+- The Go blog: [The Green Tea garbage collector](https://go.dev/blog/greenteagc) - a GC redesigned around memory locality
+- Miguel Young de la Sota: [Designing a SIMD algorithm from scratch](https://mcyoung.xyz/2023/11/27/simd-base64/)
+- Daniel Lemire: [Scan HTML faster with SIMD instructions: Chrome edition](https://lemire.me/blog/2024/06/08/scan-html-faster-with-simd-instructions-chrome-edition/)
+- Martin Thompson and others: [The LMAX Disruptor](https://lmax-exchange.github.io/disruptor/disruptor.html) - a message queue designed around the caches
+- Microsoft: [Hardware intrinsics in .NET](https://learn.microsoft.com/dotnet/standard/simd)

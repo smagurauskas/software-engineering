@@ -49,6 +49,39 @@
   justify-content: flex-start;
 }
 
+/* Content keeps its full height. Without this, the flex column squeezes
+ * anything with its own scroll box (code blocks, wide tables) to make the
+ * slide fit, and cuts it off mid-line. A slide that is too long scrolls as a
+ * whole instead. */
+.reveal .slides section.slide > *,
+.reveal .slides section.slide > .columns > .column > * {
+  flex-shrink: 0;
+}
+
+/* Code blocks show all their code: no scroll box inside the slide (reveal
+ * caps them at 400px). */
+.reveal pre code,
+.reveal div.sourceCode pre code {
+  max-height: none;
+}
+
+/* Code side by side: two columns of comparable code. */
+.reveal .columns:has(div.sourceCode) {
+  gap: 0.5em;
+}
+
+.reveal .columns:has(div.sourceCode) > .column {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* Tables with many rows: opt in with ::: {.compact}. */
+.reveal .compact table th,
+.reveal .compact table td {
+  padding-top: 0.1em;
+  padding-bottom: 0.1em;
+}
+
 /* Cell output (injected by cell-outputs.lua): sits directly under the code
  * block, visibly separate from it. */
 .reveal div.cell-output-stdout pre {

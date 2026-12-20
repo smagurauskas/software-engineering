@@ -2,18 +2,24 @@ using BenchmarkDotNet.Attributes;
 
 public class BranchPrediction1
 {
-    public static int[] RandomNumbers = Enumerable
+    private static readonly int[] RandomNumbers = Enumerable
         .Range(0, 1_000_000)
-        .OrderBy(_ => Guid.NewGuid())
+        .OrderBy(_ => Random.Shared.Next())
         .ToArray();
 
-    public static int[] SortedNumbers = RandomNumbers.OrderBy(n => n).ToArray();
+    private static readonly int[] SortedNumbers = RandomNumbers.Order().ToArray();
+
+    // #region benchmark
+    [Benchmark(Baseline = true)]
+    public int RandomOrder() => Sum(RandomNumbers);
 
     [Benchmark]
-    public int SumRandomIfElse()
+    public int SortedOrder() => Sum(SortedNumbers);
+
+    private static int Sum(int[] numbers)
     {
         int sum = 0;
-        foreach (var number in RandomNumbers)
+        foreach (var number in numbers)
         {
             if (number < 500_000)
                 sum += number;
@@ -22,18 +28,5 @@ public class BranchPrediction1
         }
         return sum;
     }
-
-    [Benchmark]
-    public int SumSortedIfElse()
-    {
-        int sum = 0;
-        foreach (var number in SortedNumbers)
-        {
-            if (number < 500_000)
-                sum += number;
-            else
-                sum -= number;
-        }
-        return sum;
-    }
+    // #endregion benchmark
 }

@@ -1,56 +1,54 @@
 using BenchmarkDotNet.Attributes;
 
-[MemoryDiagnoser]
 public class MemoryLocality5
 {
-    [Benchmark]
-    public long SumShorts()
-    {
-        var shortData = new short[1_000_000];
-        for (var i = 0; i < 1_000_000; i++)
-        {
-            shortData[i] = (short)i;
-        }
+    // 2^23 = 8,388,608 numbers: 16 MB of shorts, 32 MB of ints, 64 MB of longs
+    private const int Count = 1 << 23;
 
-        var acc = 0L;
-        for (int i = 0; i < shortData.Length; i++)
+    private readonly short[] shorts = new short[Count];
+    private readonly int[] ints = new int[Count];
+    private readonly long[] longs = new long[Count];
+
+    // #region order
+    // The indexes to read, in order: 0, 1, 2, ...
+    private readonly int[] inOrder = Enumerable.Range(0, Count).ToArray();
+
+    // The same indexes, shuffled: 5130771, 211854, 7712018, ...
+    private readonly int[] shuffled = Enumerable.Range(0, Count).ToArray();
+    // #endregion order
+
+    [GlobalSetup]
+    public void Setup()
+    {
+        new Random(42).Shuffle(shuffled);
+        for (int i = 0; i < Count; i++)
         {
-            acc += shortData[i];
+            shorts[i] = (short)(i % 100);
+            ints[i] = i % 100;
+            longs[i] = i % 100;
         }
-        return acc;
     }
 
-    [Benchmark]
-    public long SumInts()
-    {
-        var intData = new int[1_000_000];
-        for (var i = 0; i < 1_000_000; i++)
-        {
-            intData[i] = i;
-        }
-
-        var acc = 0L;
-        for (int i = 0; i < intData.Length; i++)
-        {
-            acc += intData[i];
-        }
-        return acc;
-    }
+    // #region benchmark
+    [Benchmark(Baseline = true)]
+    public long IntsInOrder() => Sum(ints, inOrder);
 
     [Benchmark]
-    public long SumLongs()
-    {
-        var longData = new long[1_000_000];
-        for (var i = 0; i < 1_000_000; i++)
-        {
-            longData[i] = i;
-        }
+    public long ShortsShuffled() => Sum(shorts, shuffled); // 16 MB
 
-        var acc = 0L;
-        for (int i = 0; i < longData.Length; i++)
-        {
-            acc += longData[i];
-        }
-        return acc;
+    [Benchmark]
+    public long IntsShuffled() => Sum(ints, shuffled); // 32 MB
+
+    [Benchmark]
+    public long LongsShuffled() => Sum(longs, shuffled); // 64 MB
+
+    private static long Sum<T>(T[] numbers, int[] order)
+        where T : struct, System.Numerics.INumber<T>
+    {
+        long sum = 0;
+        foreach (var index in order)
+            sum += long.CreateTruncating(numbers[index]);
+        return sum;
     }
+    // #endregion benchmark
 }

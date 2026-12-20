@@ -1,135 +1,82 @@
 using System.Runtime.Intrinsics;
-using System.Runtime.Intrinsics.X86;
 using BenchmarkDotNet.Attributes;
 
 public class Simd1
 {
-    private readonly int[] RandomNumbers = Enumerable
-        .Range(0, 800_000)
-        .Select(_ => Random.Shared.Next(0, 10000))
-        .ToArray();
+    // 0..999, so that the sums of the vector lanes cannot overflow an int
+    private readonly int[] numbers = Enumerable.Range(0, 800_000).Select(_ => Random.Shared.Next(0, 1000)).ToArray();
 
-    [Benchmark]
-    public long BaselineSum()
+    [GlobalSetup]
+    public void Check()
+    {
+        long expected = Scalar();
+        if (Vector128Sum() != expected || Vector256Sum() != expected || Vector512Sum() != expected || LinqSum() != expected)
+            throw new InvalidOperationException("The sums differ");
+    }
+
+    // #region scalar
+    [Benchmark(Baseline = true)]
+    public long Scalar()
     {
         long sum = 0;
-        foreach (var number in RandomNumbers)
-        {
+        foreach (var number in numbers)
             sum += number;
-        }
         return sum;
     }
+    // #endregion scalar
 
+    // #region vector256
     [Benchmark]
-    public long Avx2Sum_Safe()
+    public long Vector256Sum()
     {
-        if (!Avx2.IsSupported)
-            throw new PlatformNotSupportedException();
+        ReadOnlySpan<int> span = numbers;
+        var sums = Vector256<int>.Zero; // 8 running sums, one per lane
 
-        Vector256<int> sumVector = Vector256<int>.Zero;
-
-        for (var i = 0; i <= RandomNumbers.Length - 8; i += 8)
-        {
-            var vector = Vector256.Create(RandomNumbers, i);
-            sumVector = Avx2.Add(sumVector, vector);
-        }
-
-        long sum = 0;
-        for (int j = 0; j < 8; j++)
-        {
-            sum += sumVector.GetElement(j);
-        }
-
-        return sum;
-    }
-
-    [Benchmark]
-    public long Avx2Sum_Unsafe()
-    {
-        if (!Avx2.IsSupported)
-            throw new PlatformNotSupportedException();
-
-        Vector256<int> sumVector = Vector256<int>.Zero;
         int i = 0;
+        for (; i <= span.Length - Vector256<int>.Count; i += Vector256<int>.Count)
+            sums += Vector256.Create(span.Slice(i, Vector256<int>.Count)); // adds 8 ints at once
 
-        unsafe
-        {
-            fixed (int* ptr = RandomNumbers)
-            {
-                for (; i <= RandomNumbers.Length - 8; i += 8)
-                {
-                    var vector = Avx.LoadVector256(ptr + i);
-                    sumVector = Avx2.Add(sumVector, vector);
-                }
-            }
-        }
+        long sum = Vector256.Sum(sums);
+        for (; i < span.Length; i++) // the leftover elements, fewer than 8
+            sum += span[i];
+        return sum;
+    }
+    // #endregion vector256
 
-        long sum = 0;
-        for (int j = 0; j < 8; j++)
-        {
-            sum += sumVector.GetElement(j);
-        }
+    [Benchmark]
+    public long Vector128Sum()
+    {
+        ReadOnlySpan<int> span = numbers;
+        var sums = Vector128<int>.Zero;
 
+        int i = 0;
+        for (; i <= span.Length - Vector128<int>.Count; i += Vector128<int>.Count)
+            sums += Vector128.Create(span.Slice(i, Vector128<int>.Count));
+
+        long sum = Vector128.Sum(sums);
+        for (; i < span.Length; i++)
+            sum += span[i];
         return sum;
     }
 
     [Benchmark]
-    public long Sse2Sum_Unsafe()
+    public long Vector512Sum()
     {
-        if (!Sse2.IsSupported)
-            throw new PlatformNotSupportedException();
+        ReadOnlySpan<int> span = numbers;
+        var sums = Vector512<int>.Zero;
 
-        Vector128<int> sumVector = Vector128<int>.Zero;
         int i = 0;
+        for (; i <= span.Length - Vector512<int>.Count; i += Vector512<int>.Count)
+            sums += Vector512.Create(span.Slice(i, Vector512<int>.Count));
 
-        unsafe
-        {
-            fixed (int* ptr = RandomNumbers)
-            {
-                for (; i <= RandomNumbers.Length - 4; i += 4)
-                {
-                    var vector = Sse2.LoadVector128(ptr + i);
-                    sumVector = Sse2.Add(sumVector, vector);
-                }
-            }
-        }
-
-        long sum = 0;
-        for (int j = 0; j < 4; j++)
-        {
-            sum += sumVector.GetElement(j);
-        }
-
+        long sum = Vector512.Sum(sums);
+        for (; i < span.Length; i++)
+            sum += span[i];
         return sum;
     }
 
+    // #region linq
     [Benchmark]
-    public long Avx512Sum_Unsafe()
-    {
-        if (!Avx512F.IsSupported)
-            throw new PlatformNotSupportedException();
-
-        Vector512<int> sumVector = Vector512<int>.Zero;
-        int i = 0;
-
-        unsafe
-        {
-            fixed (int* ptr = RandomNumbers)
-            {
-                for (; i <= RandomNumbers.Length - 16; i += 16)
-                {
-                    var vector = Avx512F.LoadVector512(ptr + i);
-                    sumVector = Avx512F.Add(sumVector, vector);
-                }
-            }
-        }
-
-        long sum = 0;
-        for (int j = 0; j < 16; j++)
-        {
-            sum += sumVector.GetElement(j);
-        }
-
-        return sum;
-    }
+    public long LinqSum() => numbers.Sum(); // vectorized inside .NET
+    // #endregion linq
 }

@@ -2,35 +2,46 @@ using BenchmarkDotNet.Attributes;
 
 public class MemoryLocality3
 {
-    private readonly int[] IntegersOnHeap = Enumerable.Range(0, 100_000).ToArray();
+    private readonly int[] numbers = Enumerable.Range(0, 100_000).ToArray();
 
-    [Benchmark]
-    public void HeapSpanBased()
+    // #region benchmark
+    // #region array
+    [Benchmark(Baseline = true)]
+    public int SumArray()
     {
-        Span<int> buffer = IntegersOnHeap;
+        int[] buffer = numbers;
 
         int sum = 0;
         for (int i = 0; i < buffer.Length; i++)
             sum += buffer[i];
+        return sum;
     }
+    // #endregion array
 
+    // #region span
     [Benchmark]
-    public void HeapArrayBased()
+    public int SumSpan()
     {
-        int[] buffer = IntegersOnHeap;
+        Span<int> buffer = numbers;
 
         int sum = 0;
         for (int i = 0; i < buffer.Length; i++)
             sum += buffer[i];
+        return sum;
     }
+    // #endregion span
 
+    // #region memory
     [Benchmark]
-    public void HeapMemoryBased()
+    public int SumMemory()
     {
-        Memory<int> buffer = IntegersOnHeap;
+        Memory<int> buffer = numbers;
 
         int sum = 0;
         for (int i = 0; i < buffer.Length; i++)
             sum += buffer.Span[i];
+        return sum;
     }
+    // #endregion memory
+    // #endregion benchmark
 }

@@ -1,87 +1,69 @@
 using System.Numerics;
-using System.Runtime.InteropServices;
 using System.Runtime.Intrinsics;
-using System.Runtime.Intrinsics.X86;
 using BenchmarkDotNet.Attributes;
 
 public class Simd2
 {
-    private readonly byte[] LoremIpsum = MemoryMarshal
-        .AsBytes(File.ReadAllText("LoremIpsum.txt").AsSpan())
-        .ToArray();
+    // ASCII text, one byte per character
+    private readonly byte[] text = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "LoremIpsum.txt"));
 
-    [Benchmark]
-    public long LoopedSearch()
+    private static ReadOnlySpan<byte> Needle => "cat"u8;
+
+    [GlobalSetup]
+    public void Check()
     {
-        string needle = "cat";
-        long index = -1;
-
-        for (int i = 0; i <= LoremIpsum.Length - needle.Length; i++)
-        {
-            if (
-                LoremIpsum[i] == needle[0]
-                && LoremIpsum[i + 1] == needle[1]
-                && LoremIpsum[i + 2] == needle[2]
-            )
-            {
-                index = i;
-                break;
-            }
-        }
-
-        return index;
+        int expected = text.AsSpan().IndexOf(Needle);
+        if (expected < 0 || Loop() != expected || Vector() != expected)
+            throw new InvalidOperationException($"Expected {expected}, got {Loop()} and {Vector()}");
     }
 
-    [Benchmark]
-    public long SimdSearch()
+    // #region loop
+    [Benchmark(Baseline = true)]
+    public int Loop()
     {
-        string needle = "cat";
-        long index = -1;
-
-        if (!Avx2.IsSupported)
-            throw new PlatformNotSupportedException();
-
-        unsafe
+        ReadOnlySpan<byte> needle = Needle;
+        for (int i = 0; i <= text.Length - needle.Length; i++)
         {
-            fixed (byte* ptr = LoremIpsum)
-            {
-                var maskLeft = Vector256.Create((ushort)needle[0]);
-                var maskRight = Vector256.Create((ushort)needle[needle.Length - 1]);
-
-                for (int i = 0; i <= LoremIpsum.Length - needle.Length - 16; i += 16)
-                {
-                    var left = Avx2.CompareEqual(maskLeft, Avx.LoadVector256((ushort*)(ptr + i)));
-                    var right = Avx2.CompareEqual(
-                        maskRight,
-                        Avx.LoadVector256((ushort*)(ptr + i + needle.Length - 1))
-                    );
-                    var combined = Avx2.And(left, right);
-
-                    int bitMask = Avx2.MoveMask(combined.AsByte());
-
-                    while (bitMask != 0)
-                    {
-                        int byteOffset = BitOperations.TrailingZeroCount(bitMask);
-                        int charOffset = byteOffset / 2;
-                        int candidate = i + charOffset;
-
-                        if (
-                            candidate <= LoremIpsum.Length - needle.Length
-                            && LoremIpsum[candidate] == needle[0]
-                            && LoremIpsum[candidate + 1] == needle[1]
-                            && LoremIpsum[candidate + 2] == needle[2]
-                        )
-                        {
-                            index = candidate;
-                            break;
-                        }
-                        bitMask &= bitMask - 1;
-                    }
-                    if (index != -1)
-                        break;
-                }
-            }
-            return index;
+            if (text[i] == needle[0] && text[i + 1] == needle[1] && text[i + 2] == needle[2])
+                return i;
         }
+        return -1;
     }
+    // #endregion loop
+
+    // #region vector
+    [Benchmark]
+    public int Vector()
+    {
+        ReadOnlySpan<byte> span = text;
+        ReadOnlySpan<byte> needle = Needle;
+        int last = needle.Length - 1;
+        var first = Vector256.Create(needle[0]); // 32 copies of 'c'
+        var end = Vector256.Create(needle[last]); // 32 copies of 't'
+
+        int i = 0;
+        for (; i <= span.Length - last - Vector256<byte>.Count; i += Vector256<byte>.Count)
+        {
+            // 32 positions at once: where is the first letter, and the last letter where it should be?
+            var matches =
+                Vector256.Equals(first, Vector256.Create(span.Slice(i, 32)))
+                & Vector256.Equals(end, Vector256.Create(span.Slice(i + last, 32)));
+
+            // One bit per position; check the candidates one by one
+            for (uint bits = matches.ExtractMostSignificantBits(); bits != 0; bits &= bits - 1)
+            {
+                int candidate = i + BitOperations.TrailingZeroCount(bits);
+                if (span.Slice(candidate, needle.Length).SequenceEqual(needle))
+                    return candidate;
+            }
+        }
+        int rest = span[i..].IndexOf(needle); // the last few bytes, fewer than 32
+        return rest < 0 ? -1 : i + rest;
+    }
+    // #endregion vector
+
+    // #region library
+    [Benchmark]
+    public int Library() => text.AsSpan().IndexOf(Needle);
+    // #endregion library
 }

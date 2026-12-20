@@ -2,38 +2,41 @@ using BenchmarkDotNet.Attributes;
 
 public class MemoryLocality3_2
 {
-    [Benchmark]
-    public int[] HeapSpanBased()
+    private readonly int[] numbers = new int[1_000_000];
+
+    // #region benchmark
+    // #region array
+    [Benchmark(Baseline = true)]
+    public int[] FillArray()
     {
-        int[] buffer = new int[1_000_000];
-
-        Span<int> span = buffer;
-        for (int i = 0; i < span.Length; i++)
-            span[i] = i;
-
-        return buffer;
-    }
-
-    [Benchmark]
-    public int[] HeapArrayBased()
-    {
-        int[] buffer = new int[1_000_000];
-
+        int[] buffer = numbers;
         for (int i = 0; i < buffer.Length; i++)
             buffer[i] = i;
-
         return buffer;
     }
+    // #endregion array
 
+    // #region span
     [Benchmark]
-    public Memory<int> HeapMemoryBased()
+    public int[] FillSpan()
     {
-        Memory<int> buffer = new int[1_000_000];
-
-        Span<int> span = buffer.Span;
+        Span<int> span = numbers;
         for (int i = 0; i < span.Length; i++)
             span[i] = i;
-
-        return buffer;
+        return numbers;
     }
+    // #endregion span
+
+    // #region memory
+    [Benchmark]
+    public int[] FillMemorySpanOnce()
+    {
+        Memory<int> buffer = numbers;
+        Span<int> span = buffer.Span; // taken once, outside the loop
+        for (int i = 0; i < span.Length; i++)
+            span[i] = i;
+        return numbers;
+    }
+    // #endregion memory
+    // #endregion benchmark
 }
